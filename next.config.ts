@@ -65,9 +65,28 @@ function defaultLocaleRedirects() {
   ];
 }
 
+/**
+ * German, Kazakh and Uzbek were dropped on 2026-12-08 (owner: az, en and ru are
+ * enough). Their URLs were indexed and some were linked, so each moves
+ * permanently to the closest language still served: German to English, Kazakh
+ * and Uzbek to Russian. Kept for good, like the `/az` rule.
+ */
+function retiredLocaleRedirects() {
+  const moves = { de: "en", kk: "ru", uz: "ru" } as const;
+
+  return Object.entries(moves).flatMap(([from, to]) => [
+    { source: `/${from}`, destination: `/${to}`, permanent: true },
+    { source: `/${from}/:path*`, destination: `/${to}/:path*`, permanent: true },
+  ]);
+}
+
 const nextConfig: NextConfig = {
   async redirects() {
-    return [...defaultLocaleRedirects(), ...canonicalHostRedirects()];
+    return [
+      ...defaultLocaleRedirects(),
+      ...retiredLocaleRedirects(),
+      ...canonicalHostRedirects(),
+    ];
   },
   reactStrictMode: true,
   poweredByHeader: false,

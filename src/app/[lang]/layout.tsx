@@ -39,8 +39,8 @@ import {
 /* Body copy and the hero heading are both above the fold, so both families stay
    preloaded — but `subsets` only decides what goes on the critical path, not
    what is available: next/font emits an @font-face for every cut either way.
-   Cyrillic is therefore left out. Four of the six locales would never render a
-   glyph from it, and ru/kk still get it, fetched on demand once `unicode-range`
+   Cyrillic is therefore left out. Two of the three locales would never render a
+   glyph from it, and ru still gets it, fetched on demand once `unicode-range`
    matches. */
 const inter = Inter({
   variable: "--font-inter",
@@ -48,7 +48,7 @@ const inter = Inter({
   display: "swap",
 });
 
-/* Space Grotesk has no Cyrillic cut at all; ru/kk headings fall through to
+/* Space Grotesk has no Cyrillic cut at all; ru headings fall through to
    Inter via the `--font-display` stack. */
 const spaceGrotesk = Space_Grotesk({
   variable: "--font-space-grotesk",

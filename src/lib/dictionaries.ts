@@ -8,9 +8,6 @@ const loaders = {
   az: () => import("@/dictionaries/az.json").then((m) => m.default),
   en: () => import("@/dictionaries/en.json").then((m) => m.default),
   ru: () => import("@/dictionaries/ru.json").then((m) => m.default),
-  de: () => import("@/dictionaries/de.json").then((m) => m.default),
-  kk: () => import("@/dictionaries/kk.json").then((m) => m.default),
-  uz: () => import("@/dictionaries/uz.json").then((m) => m.default),
 } satisfies Record<Locale, () => Promise<Dictionary>>;
 
 type Bundled = typeof import("@/dictionaries/az.json");
@@ -43,7 +40,7 @@ export async function getDictionary(locale: Locale): Promise<Dictionary> {
 }
 
 /**
- * All six languages at once, for the few facts that have to read the same on
+ * All three languages at once, for the few facts that have to read the same on
  * every page — the founder's spellings on the one `#founder` node. Cached per
  * render pass; each language's content read is shared with its own pages.
  */

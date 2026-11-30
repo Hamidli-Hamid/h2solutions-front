@@ -158,9 +158,6 @@ export const SITEMAP_XSL = `<?xml version="1.0" encoding="UTF-8"?>
             <div class="stat"><b id="count-az">—</b><span>dil: az</span></div>
             <div class="stat"><b id="count-en">—</b><span>dil: en</span></div>
             <div class="stat"><b id="count-ru">—</b><span>dil: ru</span></div>
-            <div class="stat"><b id="count-de">—</b><span>dil: de</span></div>
-            <div class="stat"><b id="count-kk">—</b><span>dil: kk</span></div>
-            <div class="stat"><b id="count-uz">—</b><span>dil: uz</span></div>
             <div class="stat"><b><xsl:value-of select="count(/s:urlset/s:url/s:lastmod)"/></b><span>lastmod</span></div>
           </div>
 
@@ -171,9 +168,6 @@ export const SITEMAP_XSL = `<?xml version="1.0" encoding="UTF-8"?>
               <button type="button" data-lang="az" aria-pressed="false">AZ</button>
               <button type="button" data-lang="en" aria-pressed="false">EN</button>
               <button type="button" data-lang="ru" aria-pressed="false">RU</button>
-              <button type="button" data-lang="de" aria-pressed="false">DE</button>
-              <button type="button" data-lang="kk" aria-pressed="false">KK</button>
-              <button type="button" data-lang="uz" aria-pressed="false">UZ</button>
             </div>
             <span class="count" id="visible"></span>
           </div>
@@ -247,8 +241,8 @@ export const SITEMAP_XSL = `<?xml version="1.0" encoding="UTF-8"?>
             var search = document.getElementById('q');
             var visible = document.getElementById('visible');
             var buttons = Array.prototype.slice.call(document.querySelectorAll('.filters button'));
-            var codes = ['az', 'en', 'ru', 'de', 'kk', 'uz'];
-            var counts = { az: 0, en: 0, ru: 0, de: 0, kk: 0, uz: 0 };
+            var codes = ['az', 'en', 'ru'];
+            var counts = { az: 0, en: 0, ru: 0 };
             var lang = '';
 
             rows.forEach(function (row) {

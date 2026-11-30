@@ -1,6 +1,6 @@
 export const i18n = {
   defaultLocale: "az",
-  locales: ["az", "en", "ru", "de", "kk", "uz"],
+  locales: ["az", "en", "ru"],
 } as const;
 
 export type Locale = (typeof i18n.locales)[number];
@@ -10,18 +10,12 @@ export const localeNames: Record<Locale, string> = {
   az: "Azərbaycan",
   en: "English",
   ru: "Русский",
-  de: "Deutsch",
-  kk: "Қазақша",
-  uz: "Oʻzbekcha",
 };
 
 export const localeShortLabels: Record<Locale, string> = {
   az: "AZ",
   en: "EN",
   ru: "RU",
-  de: "DE",
-  kk: "KK",
-  uz: "UZ",
 };
 
 /** BCP 47 tags for Intl formatting. */
@@ -29,9 +23,6 @@ export const localeTags: Record<Locale, string> = {
   az: "az-AZ",
   en: "en-GB",
   ru: "ru-RU",
-  de: "de-DE",
-  kk: "kk-KZ",
-  uz: "uz-UZ",
 };
 
 /** Open Graph locale identifiers (`og:locale`). */
@@ -39,9 +30,6 @@ export const ogLocales: Record<Locale, string> = {
   az: "az_AZ",
   en: "en_US",
   ru: "ru_RU",
-  de: "de_DE",
-  kk: "kk_KZ",
-  uz: "uz_UZ",
 };
 
 export function isLocale(value: string): value is Locale {
@@ -72,7 +60,7 @@ export function xDefaultLocale(locales: readonly Locale[]): Locale {
  *
  * Azerbaijani is the site's default and is served from the bare path — `/about`,
  * not `/az/about` — so the language nearly every visitor reads is not pushed one
- * segment deep, and every az URL has exactly one form. The other five keep their
+ * segment deep, and every az URL has exactly one form. The other two keep their
  * prefix.
  *
  * `path` is the route under the prefix: "" (or "/") for the homepage, "/about",

@@ -15,7 +15,7 @@ function pickLocale(request: NextRequest): Locale {
 }
 
 /**
- * Azerbaijani is served from the bare path (`/about`), the other five from
+ * Azerbaijani is served from the bare path (`/about`), the other two from
  * their prefix (`/en/about`) — see `localePath`. The routes themselves all
  * live under `app/[lang]`, so a prefix-less URL is *rewritten* onto the
  * default locale's tree: the address bar keeps `/about` while `[lang]`

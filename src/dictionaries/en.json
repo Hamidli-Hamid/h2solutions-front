@@ -155,7 +155,7 @@
         },
         {
           "question": "Do you work with companies outside Baku?",
-          "answer": "Yes. We are based in Baku but also work remotely with clients from the regions and abroad: consultations and meetings take place online, and we work in Azerbaijani, English, Russian, German, Kazakh and Uzbek."
+          "answer": "Yes. We are based in Baku but also work remotely with clients from the regions and abroad: consultations and meetings take place online, and we work in Azerbaijani, English and Russian."
         },
         {
           "question": "Do you work with small businesses and startups?",
@@ -593,7 +593,7 @@
         },
         {
           "question": "Which languages can I write in?",
-          "answer": "Azerbaijani, English, Russian, German, Kazakh or Uzbek — whichever suits you. We hold the consultation and the correspondence in the same language."
+          "answer": "Azerbaijani, English or Russian — whichever suits you. We hold the consultation and the correspondence in the same language."
         }
       ]
     }

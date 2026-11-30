@@ -107,7 +107,7 @@ export function buildMetadata({
     absoluteTitle ||
     /* The layout's template appends the brand unconditionally, so a page whose
        own title already names it came out as "H2 Solutions haqqında — H2
-       Solutions" — every /about page, in all six languages. */
+       Solutions" — every /about page, in all three languages. */
     metaTitle.includes(siteConfig.brand) ||
     withBrand(metaTitle).length > TITLE_LIMIT;
   const shareTitle = isAbsolute ? metaTitle : withBrand(metaTitle);

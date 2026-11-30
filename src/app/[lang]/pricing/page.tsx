@@ -44,11 +44,11 @@ export async function generateMetadata({
 }
 
 /**
- * "1 500" with a no-break space in az, ru, kk and uz — how prices are written
- * there (Intl gives az "1.500"); "1,500" in English, "1.500" in German.
+ * "1 500" with a no-break space in az and ru — how prices are written there
+ * (Intl gives az "1.500"); "1,500" in English.
  */
 function formatAmount(amount: number, lang: Locale): string {
-  if (lang === "en" || lang === "de") {
+  if (lang === "en") {
     return new Intl.NumberFormat(lang, { maximumFractionDigits: 0 }).format(amount);
   }
   return Math.round(amount).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
