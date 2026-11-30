@@ -31,6 +31,7 @@ import {
   servicePageJsonLd,
 } from "@/lib/jsonld";
 import { DiscussLink } from "@/components/ui/DiscussLink";
+import { MARKS } from "@/components/ui/ShareLinks";
 import { ServiceBody } from "@/components/ui/ServiceBody";
 import { ServiceContactCard } from "@/components/ui/ServiceContactCard";
 import { SubServiceNav } from "@/components/ui/SubServiceNav";
@@ -196,9 +197,14 @@ export default async function ServiceDetailPage({
               {dict.hero.ctaPrimary}
               <ArrowRightIcon aria-hidden className="h-4 w-4" />
             </DiscussLink>
-            <Link href={localePath(lang, "/services")} className="btn-secondary">
-              {dict.servicesPreview.viewAll}
-            </Link>
+            {/* «Əlaqə» opens the same ready WhatsApp message as the primary
+                button (owner, 2026-11-30); the mark says where it goes. */}
+            <DiscussLink lang={lang} dict={dict} subject={service.title} className="btn-secondary">
+              {dict.nav.contact}
+              <svg aria-hidden viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4 flex-none text-[#25D366]">
+                <path d={MARKS.whatsapp} />
+              </svg>
+            </DiscussLink>
           </>
         }
       />
