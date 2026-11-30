@@ -58,6 +58,14 @@ function Group({
     );
   }
 
+  if (group.type === "subheading") {
+    return (
+      <h3 className={`text-base font-semibold text-[color:var(--color-foreground)] ${spacing ? "mt-6" : ""}`}>
+        {rich(group.text)}
+      </h3>
+    );
+  }
+
   if (group.type === "list") {
     return (
       // `role`: Safari drops list semantics from a list with no markers of its own.
@@ -119,7 +127,9 @@ function Group({
  */
 export function ServiceDescription({ text, lang }: Props) {
   return parseDescription(text).map((block, index) => (
-    <section key={index} className={index === 0 ? "mt-5" : "mt-7"}>
+    /* A block without a heading continues the section above it, so it sits
+       at paragraph distance rather than section distance. */
+    <section key={index} className={index === 0 ? "mt-5" : block.heading ? "mt-9" : "mt-4"}>
       {block.heading && <h2 className="text-lg font-semibold">{block.heading}</h2>}
       {block.groups.map((group, groupIndex) => (
         <Group

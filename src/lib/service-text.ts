@@ -7,7 +7,8 @@
  *   - A blank line starts a new block; a block opening with "## " carries its
  *     own H2.
  *   - Inside a block, consecutive lines are grouped by how they start:
- *     "- " is a list item, "|" is a table row, anything else is paragraph text.
+ *     "- " is a list item, "|" is a table row, "### " is a sub-heading (H3,
+ *     one line), anything else is paragraph text.
  *   - Inline: `**bold**` and `[label](/path)`. Only a path on this site is a
  *     link; any other target leaves the label as text, because the site never
  *     links out to a client's site.
@@ -26,6 +27,7 @@ export type InlineNode =
 export type DescriptionGroup =
   | { type: "paragraph"; text: string }
   | { type: "list"; items: string[] }
+  | { type: "subheading"; text: string }
   | { type: "table"; header: string[]; rows: string[][] };
 
 export type DescriptionBlock = {
@@ -34,7 +36,8 @@ export type DescriptionBlock = {
 };
 
 const LIST_MARKER = /^\s*- +/;
-const HEADING_MARKER = /^\s*##\s+/;
+const HEADING_MARKER = /^\s*#{2,3}\s+/;
+const SUBHEADING_MARKER = /^\s*###\s+/;
 /* `[label](target)`. The target may hold one level of brackets of its own, so
    that `[x](javascript:alert(1))` is read whole and reduced to its label. */
 const LINK_SOURCE = String.raw`\[([^[\]\n]+)\]\(((?:[^()\n]|\([^()\n]*\))*)\)`;
@@ -43,7 +46,8 @@ const LINK = new RegExp(LINK_SOURCE, "g");
    paragraphs apart must not bold everything between them. */
 const INLINE = new RegExp(String.raw`\*\*(.+?)\*\*|${LINK_SOURCE}`, "g");
 
-function lineKind(line: string): "list" | "table" | "text" {
+function lineKind(line: string): "list" | "table" | "subheading" | "text" {
+  if (SUBHEADING_MARKER.test(line)) return "subheading";
   if (LIST_MARKER.test(line)) return "list";
   if (line.trimStart().startsWith("|")) return "table";
   return "text";
@@ -107,13 +111,17 @@ function groupsOf(body: string): DescriptionGroup[] {
     } else if (kind === "table") {
       const table = tableOf(run);
       if (table) groups.push(table);
+    } else if (kind === "subheading") {
+      const text = run.join(" ").replace(SUBHEADING_MARKER, "").trim();
+      if (text) groups.push({ type: "subheading", text });
     }
     run = [];
   };
 
   for (const line of body.split("\n")) {
     const next = lineKind(line);
-    if (next !== kind) {
+    // Every sub-heading is a group of its own, even right after another.
+    if (next !== kind || next === "subheading") {
       flush();
       kind = next;
     }
@@ -244,6 +252,7 @@ export function descriptionMarkdown(text: string, headingLevel = 3): string {
         ...groups.map((group) => {
           if (group.type === "paragraph") return group.text;
           if (group.type === "list") return group.items.map((item) => `- ${item}`).join("\n");
+          if (group.type === "subheading") return `${hashes}# ${group.text}`;
           return [
             row(group.header),
             row(group.header.map(() => "---")),

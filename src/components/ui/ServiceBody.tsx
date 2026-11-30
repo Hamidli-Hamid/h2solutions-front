@@ -2,6 +2,7 @@ import { CheckIcon } from "@heroicons/react/24/outline";
 
 import { Icon } from "@/components/ui/Icon";
 import { ServiceDescription } from "@/components/ui/ServiceDescription";
+import { parseDescription, plainInline } from "@/lib/service-text";
 import { FaqAccordion } from "@/components/sections/FaqAccordion";
 import type { Locale } from "@/i18n-config";
 import type { ApiService } from "@/lib/api";
@@ -23,6 +24,20 @@ export function ServiceBody({ service, lang, dict, modified }: Props) {
   // Written per service in the admin panel; the block is skipped when empty.
   const faq = service.faq ?? [];
 
+  /* When the description already lists every feature (a «what we build»
+     section written into the copy), the «Nə daxildir» grid would repeat it
+     word for word, so it is left out. The features still feed the service
+     cards and the structured data. */
+  const listed = new Set(
+    parseDescription(service.description ?? "").flatMap((block) =>
+      block.groups.flatMap((group) =>
+        group.type === "list" ? group.items.map((item) => plainInline(item).trim()) : [],
+      ),
+    ),
+  );
+  const showFeatures =
+    service.features.length > 0 && !service.features.every((feature) => listed.has(feature.trim()));
+
   return (
     <>
       <div className="panel p-6 md:p-8">
@@ -40,7 +55,7 @@ export function ServiceBody({ service, lang, dict, modified }: Props) {
         )}
       </div>
 
-      {service.features.length > 0 && (
+      {showFeatures && (
         <section aria-labelledby="included-heading" className="mt-8">
           <h2 id="included-heading" className="type-h3">
             {dict.services.included}
