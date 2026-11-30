@@ -45,14 +45,18 @@ export function proxy(request: NextRequest) {
 
   const locale = pickLocale(request);
 
-  /* A post need not exist in the cookie's language and the proxy cannot ask,
-     so following the cookie could turn a working link into a 404. The switcher
-     on the page offers whichever translations do exist. */
+  /* A post or a service need not exist in the cookie's language and the proxy
+     cannot ask, so following the cookie could turn a working link into a 404.
+     The switcher on the page offers whichever translations do exist. */
   const isBlogPost = first === "blog" && rest.length === 1;
+  /* Same for a service or sub-service (`/services/<slug>`, `/services/<parent>/<sub>`):
+     32 of them have no English version, and the cookie sent those to a 404
+     (F1-1). The hub `/services` still follows the cookie. */
+  const isServicePage = first === "services" && (rest.length === 1 || rest.length === 2);
 
   /* No explicit choice of another language: serve the page at the URL
      requested, so the canonical URL is a 200 for every client. */
-  if (locale === i18n.defaultLocale || isBlogPost) {
+  if (locale === i18n.defaultLocale || isBlogPost || isServicePage) {
     const url = request.nextUrl.clone();
     url.pathname = `/${i18n.defaultLocale}${pathname === "/" ? "" : pathname}`;
     return NextResponse.rewrite(url);

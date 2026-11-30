@@ -11,6 +11,8 @@ type Props = {
   dict: Dictionary;
   className?: string;
   magnetic?: boolean;
+  /** A service page's title: the first message then names that service. */
+  subject?: string;
   children: ReactNode;
 };
 
@@ -19,8 +21,14 @@ type Props = {
  * first message (see `WhatsAppLink`). Falls back to the contact page while the
  * admin has no real WhatsApp line.
  */
-export function DiscussLink({ lang, dict, className, magnetic, children }: Props) {
+export function DiscussLink({ lang, dict, className, magnetic, subject, children }: Props) {
   const chat = projectChat(dict.contact);
+  // Admin-merged copy: read defensively, the general message is the fallback.
+  const template: unknown = dict.services.whatsappMessage;
+  const message =
+    subject && typeof template === "string" && template.includes("{name}")
+      ? template.replace("{name}", subject)
+      : chat?.message;
   const extra = magnetic ? { "data-magnetic": true } : {};
 
   if (!chat) {
@@ -32,7 +40,7 @@ export function DiscussLink({ lang, dict, className, magnetic, children }: Props
   }
 
   return (
-    <WhatsAppLink number={chat.number} message={chat.message} className={className} {...extra}>
+    <WhatsAppLink number={chat.number} message={message} className={className} {...extra}>
       {children}
     </WhatsAppLink>
   );

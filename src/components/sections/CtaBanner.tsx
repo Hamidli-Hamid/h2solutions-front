@@ -12,9 +12,11 @@ type Props = {
   title?: string;
   subtitle?: string;
   className?: string;
+  /** A service page's title, for the WhatsApp message; see `DiscussLink`. */
+  subject?: string;
 };
 
-export function CtaBanner({ lang, dict, title, subtitle, className }: Props) {
+export function CtaBanner({ lang, dict, title, subtitle, className, subject }: Props) {
   return (
     <section className={className ?? "section-rule reveal"}>
       <div className="container-h2 section">
@@ -65,7 +67,7 @@ export function CtaBanner({ lang, dict, title, subtitle, className }: Props) {
                 {subtitle ?? dict.contact.subtitle}
               </p>
             </div>
-            <DiscussLink lang={lang} dict={dict} magnetic className="btn-primary self-start max-sm:w-full md:self-end">
+            <DiscussLink lang={lang} dict={dict} subject={subject} magnetic className="btn-primary self-start max-sm:w-full md:self-end">
               <span>{dict.hero.ctaPrimary}</span>
               <ArrowRightIcon aria-hidden className="h-4 w-4" />
             </DiscussLink>

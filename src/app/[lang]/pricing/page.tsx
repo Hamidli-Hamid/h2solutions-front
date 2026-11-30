@@ -17,6 +17,7 @@ import { pageMetadata } from "@/lib/seo";
 import { getPageSeo } from "@/lib/content";
 import { localeUrl } from "@/lib/site-config";
 import { projectChat } from "@/lib/format";
+import { amountOf, flagOf, formatAmount } from "@/lib/pricing";
 import {
   ORGANIZATION_ID,
   WEBSITE_ID,
@@ -41,31 +42,6 @@ export async function generateMetadata({
     title: dict.pricing.title,
     description: dict.pricing.metaDescription,
   });
-}
-
-/**
- * "1 500" with a no-break space in az and ru — how prices are written there
- * (Intl gives az "1.500"); "1,500" in English.
- */
-function formatAmount(amount: number, lang: Locale): string {
-  if (lang === "en") {
-    return new Intl.NumberFormat(lang, { maximumFractionDigits: 0 }).format(amount);
-  }
-  return Math.round(amount).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "\u00a0");
-}
-
-/**
- * Admin values arrive as text ("1500", "1"), the bundled copy as numbers and
- * booleans; both are read here so the page works on either.
- */
-function amountOf(value: unknown): number | null {
-  const n = typeof value === "number" ? value : Number(String(value ?? "").replace(/[^\d.]/g, ""));
-  return Number.isFinite(n) && n > 0 ? n : null;
-}
-
-function flagOf(value: unknown): boolean {
-  if (typeof value === "boolean") return value;
-  return ["1", "true", "yes", "bəli", "beli"].includes(String(value ?? "").trim().toLowerCase());
 }
 
 function textOf(value: unknown): string {

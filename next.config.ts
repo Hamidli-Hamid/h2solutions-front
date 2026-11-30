@@ -89,16 +89,23 @@ function retiredLocaleRedirects() {
  */
 function movedServiceRedirects() {
   const moves = { "geo-ai-seo": "seo-optimization/geo-ai-seo" } as const;
-  const prefixes = i18n.locales.map((locale) =>
-    locale === i18n.defaultLocale ? "" : `/${locale}`,
-  );
+  /* A language the nested page is not written in yet goes to the parent,
+     which is (F1-2: `/en/services/seo-optimization/geo-ai-seo` is a 404 —
+     sub-services exist in az and ru only). Delete the `en` entry the day the
+     GEO sub-service is published in English in the admin. */
+  const notYetIn: Partial<Record<(typeof i18n.locales)[number], Record<string, string>>> = {
+    en: { "geo-ai-seo": "seo-optimization" },
+  };
 
   return Object.entries(moves).flatMap(([from, to]) =>
-    prefixes.map((prefix) => ({
-      source: `${prefix}/services/${from}`,
-      destination: `${prefix}/services/${to}`,
-      permanent: true,
-    })),
+    i18n.locales.map((locale) => {
+      const prefix = locale === i18n.defaultLocale ? "" : `/${locale}`;
+      return {
+        source: `${prefix}/services/${from}`,
+        destination: `${prefix}/services/${notYetIn[locale]?.[from] ?? to}`,
+        permanent: true,
+      };
+    }),
   );
 }
 

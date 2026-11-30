@@ -13,10 +13,12 @@ type Props = {
   lang: Locale;
   dict: Dictionary;
   className?: string;
+  /** The service the page is about; see `DiscussLink`. */
+  subject?: string;
 };
 
 /** «Layihəyə başlayaq»: the brief CTA, the phone and the email beside a service. */
-export function ServiceContactCard({ lang, dict, className = "" }: Props) {
+export function ServiceContactCard({ lang, dict, className = "", subject }: Props) {
   const { phone } = contactNumbers(dict.contact);
 
   return (
@@ -24,7 +26,7 @@ export function ServiceContactCard({ lang, dict, className = "" }: Props) {
       <p className="section-label">{dict.services.title}</p>
       <h2 className="mt-3 text-lg font-semibold">{dict.services.startTitle}</h2>
       <p className="mt-2.5 copy-sm">{dict.services.startText}</p>
-      <DiscussLink lang={lang} dict={dict} className="btn-primary btn-sm mt-5 w-full">
+      <DiscussLink lang={lang} dict={dict} subject={subject} className="btn-primary btn-sm mt-5 w-full">
         {dict.hero.ctaPrimary}
         <ArrowRightIcon aria-hidden className="h-4 w-4" />
       </DiscussLink>

@@ -244,6 +244,7 @@
     "startText": "Bu xidmətlə bağlı sualınız var? Qısa brif göndərin, 24 saat ərzində cavab verək.",
     "empty": "Xidmətlər tezliklə əlavə olunacaq.",
     "faqTitle": "Bu xidmət haqqında suallar",
+    "whatsappMessage": "Salam! h2solutions.az saytından yazıram. «{name}» xidməti ilə maraqlanıram.",
     "faq": {
       "label": "Xidmətlər üzrə suallar",
       "title": "Layihəyə başlamazdan əvvəl soruşulanlar",

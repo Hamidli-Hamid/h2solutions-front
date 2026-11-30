@@ -192,7 +192,7 @@ export default async function ServiceDetailPage({
         subtitle={service.summary}
         actions={
           <>
-            <DiscussLink lang={lang} dict={dict} className="btn-primary">
+            <DiscussLink lang={lang} dict={dict} subject={service.title} className="btn-primary">
               {dict.hero.ctaPrimary}
               <ArrowRightIcon aria-hidden className="h-4 w-4" />
             </DiscussLink>
@@ -219,7 +219,7 @@ export default async function ServiceDetailPage({
             />
             <div className="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">{body}</div>
             <aside className="flex flex-col gap-6 lg:col-start-2 lg:row-start-2">
-              <ServiceContactCard lang={lang} dict={dict} />
+              <ServiceContactCard lang={lang} dict={dict} subject={service.title} />
               {relatedNav}
             </aside>
           </div>
@@ -229,7 +229,7 @@ export default async function ServiceDetailPage({
 
             {/* Rail: the contact card first, the other services under it. */}
             <aside className="flex flex-col gap-6 lg:sticky lg:top-24">
-              <ServiceContactCard lang={lang} dict={dict} />
+              <ServiceContactCard lang={lang} dict={dict} subject={service.title} />
               {relatedNav}
             </aside>
           </div>
@@ -263,7 +263,7 @@ export default async function ServiceDetailPage({
 
       <ProcessSteps variant="compact" dict={dict} lang={lang} />
 
-      <CtaBanner lang={lang} dict={dict} className="reveal" />
+      <CtaBanner lang={lang} dict={dict} subject={service.title} className="reveal" />
       <JsonLd id="ld-service" data={structuredData} />
     </div>
   );

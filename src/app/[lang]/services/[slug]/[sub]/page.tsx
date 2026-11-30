@@ -148,7 +148,7 @@ export default async function SubServicePage({
         title={service.title}
         subtitle={service.summary}
         actions={
-          <DiscussLink lang={lang} dict={dict} className="btn-primary">
+          <DiscussLink lang={lang} dict={dict} subject={service.title} className="btn-primary">
             {dict.hero.ctaPrimary}
             <ArrowRightIcon aria-hidden className="h-4 w-4" />
           </DiscussLink>
@@ -175,12 +175,12 @@ export default async function SubServicePage({
               dict={dict}
               modified={modifiedLabel ? { iso: modifiedAt, label: modifiedLabel } : null}
             />
-            <ServiceContactCard lang={lang} dict={dict} className="mt-8" />
+            <ServiceContactCard lang={lang} dict={dict} subject={service.title} className="mt-8" />
           </div>
         </div>
       </article>
 
-      <CtaBanner lang={lang} dict={dict} className="reveal" />
+      <CtaBanner lang={lang} dict={dict} subject={service.title} className="reveal" />
       <JsonLd id="ld-service" data={structuredData} />
     </div>
   );

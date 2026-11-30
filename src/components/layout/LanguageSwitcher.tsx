@@ -64,16 +64,16 @@ export function LanguageSwitcher({ current, label, postLocales, serviceLocales =
     ) {
       return localePath(locale, "/blog");
     }
-    /* Likewise a service or sub-service written in fewer languages: that
-       language's services hub instead of a 404. */
-    const serviceKey = segments.slice(1).join("/");
-    if (
-      section === "services" &&
-      serviceKey &&
-      Object.hasOwn(serviceLocales, serviceKey) &&
-      !serviceLocales[serviceKey].includes(locale)
-    ) {
-      return localePath(locale, "/services");
+    /* Likewise a service or sub-service written in fewer languages: the
+       nearest page that does exist there — the parent service, else that
+       language's services hub — instead of a 404. A key missing from the map
+       exists in every language. */
+    if (section === "services" && segments.length > 1) {
+      const existsIn = (key: string) =>
+        !Object.hasOwn(serviceLocales, key) || serviceLocales[key].includes(locale);
+      const keys = segments.slice(1).map((_, i) => segments.slice(1, i + 2).join("/"));
+      const nearest = keys.reverse().find(existsIn);
+      return localePath(locale, nearest ? `/services/${nearest}` : "/services");
     }
     return localePath(locale, segments.length > 0 ? `/${segments.join("/")}` : "");
   }

@@ -244,6 +244,7 @@
     "startText": "Questions about this service? Send a short brief and we will reply within 24 hours.",
     "empty": "Services will be added shortly.",
     "faqTitle": "Questions about this service",
+    "whatsappMessage": "Hello! I’m writing from h2solutions.az. I’m interested in “{name}”.",
     "faq": {
       "label": "Service FAQ",
       "title": "What clients ask before starting",

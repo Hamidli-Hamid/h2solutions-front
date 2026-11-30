@@ -504,7 +504,10 @@ function adminNodeList(admin: unknown): Node[] | null {
  * admin column (a founding date, a registered name) lands on the one
  * Organization instead of creating a second. Any other node is appended. A
  * node aimed at another language (`inLanguage` a string other than this
- * page's) is skipped.
+ * page's) is skipped, and so is a node with no `inLanguage` on any page but
+ * the default language's: the admin field is one per record, editors write it
+ * in Azerbaijani, and an az FAQPage on /en and /ru pages described questions
+ * those pages do not show (F1-3).
  *
  * Never throws: an unusable value is logged and ignored, and the generated
  * graph is always what survives. Output still goes through `jsonLdScript()`.
@@ -522,7 +525,7 @@ export function mergeAdminNodes(generated: Node[], admin: unknown, lang: Locale)
     const merged = generated.map((node) => ({ ...node }));
     for (const node of nodes) {
       const language = node.inLanguage;
-      if (typeof language === "string" && language !== lang) continue;
+      if (typeof language === "string" ? language !== lang : lang !== i18n.defaultLocale) continue;
 
       const own = withoutKeys(node, ["@context"]);
       const id = own["@id"];
