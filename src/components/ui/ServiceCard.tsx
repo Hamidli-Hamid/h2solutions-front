@@ -16,6 +16,13 @@ type Props = {
   featureCount?: number;
   /** Position in the list — drawn as a small ordinal in the corner. */
   index?: number;
+  /**
+   * The service's sub-services as links of their own (the services hub). They
+   * sit above the whole-card link, so each goes to its own page.
+   */
+  subLinks?: { href: string; title: string }[];
+  /** Accessible name of the sub-service list. */
+  subLinksLabel?: string;
 };
 
 export function ServiceCard({
@@ -25,6 +32,8 @@ export function ServiceCard({
   headingLevel: Heading = "h2",
   featureCount = 3,
   index,
+  subLinks = [],
+  subLinksLabel,
 }: Props) {
   const features = service.features.slice(0, featureCount);
   const href = localePath(lang, `/services/${service.slug}`);
@@ -74,6 +83,24 @@ export function ServiceCard({
                 className="mt-1.5 inline-block h-1.5 w-1.5 flex-none rounded-full bg-[image:linear-gradient(100deg,var(--color-accent),var(--color-accent-alt-soft))]"
               />
               {feature}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      {subLinks.length > 0 && (
+        <ul
+          aria-label={subLinksLabel}
+          className="relative z-[4] mt-6 flex flex-wrap gap-2 border-t border-[color:var(--color-border)] pt-5"
+        >
+          {subLinks.map((link) => (
+            <li key={link.href}>
+              <Link
+                href={link.href}
+                className="inline-flex rounded-full border border-[color:var(--color-border-strong)] px-3 py-1.5 text-xs font-medium text-[color:var(--color-foreground-soft)] transition hover:border-[color:var(--color-accent)] hover:text-[color:var(--color-accent)]"
+              >
+                {link.title}
+              </Link>
             </li>
           ))}
         </ul>

@@ -80,11 +80,34 @@ function retiredLocaleRedirects() {
   ]);
 }
 
+/**
+ * Services that became sub-services (2026-12-08) keep their old top-level URL
+ * as a permanent redirect. `/services/geo-ai-seo` matters most: every client
+ * site's llms.txt credits it (H-026). The `[slug]` route would redirect a
+ * nested service on its own too; this answers before any render, and also
+ * while the service is still unpublished.
+ */
+function movedServiceRedirects() {
+  const moves = { "geo-ai-seo": "seo-optimization/geo-ai-seo" } as const;
+  const prefixes = i18n.locales.map((locale) =>
+    locale === i18n.defaultLocale ? "" : `/${locale}`,
+  );
+
+  return Object.entries(moves).flatMap(([from, to]) =>
+    prefixes.map((prefix) => ({
+      source: `${prefix}/services/${from}`,
+      destination: `${prefix}/services/${to}`,
+      permanent: true,
+    })),
+  );
+}
+
 const nextConfig: NextConfig = {
   async redirects() {
     return [
       ...defaultLocaleRedirects(),
       ...retiredLocaleRedirects(),
+      ...movedServiceRedirects(),
       ...canonicalHostRedirects(),
     ];
   },

@@ -1,27 +1,28 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound } from "next/navigation";
-import {
-  ArrowRightIcon,
-  CheckIcon,
-  EnvelopeIcon,
-  PhoneIcon,
-} from "@heroicons/react/24/outline";
+import { notFound, permanentRedirect } from "next/navigation";
+import { ArrowRightIcon } from "@heroicons/react/24/outline";
 
 import { PageHeader } from "@/components/ui/PageHeader";
 import { Icon } from "@/components/ui/Icon";
 import { ProjectCard } from "@/components/ui/ProjectCard";
 import { CtaBanner } from "@/components/sections/CtaBanner";
 import { ProcessSteps } from "@/components/sections/ProcessSteps";
-import { FaqAccordion } from "@/components/sections/FaqAccordion";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getDictionary } from "@/lib/dictionaries";
-import { fetchService, fetchServices, serviceProjects } from "@/lib/api";
-import { localePath, i18n, isLocale } from "@/i18n-config";
+import {
+  fetchService,
+  fetchServices,
+  serviceLinks,
+  servicePath,
+  serviceProjects,
+  type ApiService,
+} from "@/lib/api";
+import { availableLocales, localePath, i18n, isLocale, type Locale } from "@/i18n-config";
 import { buildMetadata, twitterHandleFor } from "@/lib/seo";
 import { getPageSeo } from "@/lib/content";
 import { localeUrl } from "@/lib/site-config";
-import { contactNumbers, formatDate, telHref } from "@/lib/format";
+import { formatDate } from "@/lib/format";
 import {
   breadcrumbJsonLd,
   faqJsonLd,
@@ -30,7 +31,18 @@ import {
   servicePageJsonLd,
 } from "@/lib/jsonld";
 import { DiscussLink } from "@/components/ui/DiscussLink";
-import { ServiceDescription } from "@/components/ui/ServiceDescription";
+import { ServiceBody } from "@/components/ui/ServiceBody";
+import { ServiceContactCard } from "@/components/ui/ServiceContactCard";
+import { SubServiceNav } from "@/components/ui/SubServiceNav";
+
+/**
+ * A sub-service asked for at the top level (`/services/geo-ai-seo`) lives at
+ * its nested URL; send it there permanently rather than serve a duplicate or
+ * a 404 for an address that may be linked.
+ */
+function redirectIfNested(service: ApiService, lang: Locale) {
+  if (service.parent?.slug) permanentRedirect(localePath(lang, servicePath(service)));
+}
 
 export async function generateStaticParams() {
   const all = await Promise.all(
@@ -51,6 +63,7 @@ export async function generateMetadata({
   /* Here and not only in the page: returning `{}` let the layout's canonical,
      hreflang and share cards (the home page's) describe the 404. */
   if (!service) notFound();
+  redirectIfNested(service, lang);
 
   // A service carries its own overrides; the `service-detail` page row holds
   // the defaults for every service that has none.
@@ -63,6 +76,8 @@ export async function generateMetadata({
   return buildMetadata({
     lang,
     path: `/services/${slug}`,
+    // hreflang only for the languages the service really exists in.
+    locales: availableLocales(service.locales),
     title: service.title,
     description: service.summary,
     seo: { ...template, ...(service.seo ?? {}) },
@@ -83,13 +98,14 @@ export default async function ServiceDetailPage({
   ]);
 
   if (!service) notFound();
+  redirectIfNested(service, lang);
 
   const related = allServices.filter((s) => s.slug !== slug);
-  // Written per service in the admin panel; the block is skipped when empty.
+  // The sub-services that exist in this language; none, no list.
+  const children = serviceLinks(service.children, lang);
   const faq = service.faq ?? [];
   // Cases mapped to this service in the admin; no mapping, no block.
   const cases = serviceProjects(service);
-  const { phone } = contactNumbers(dict.contact);
 
   /* When the page's content last changed — the record, its SEO row or its
      FAQs, which `lastmod` covers and `updated_at` does not. The visible line
@@ -111,6 +127,53 @@ export default async function ServiceDetailPage({
     ],
     service.seo?.structured_data,
     lang,
+  );
+
+  const relatedNav = related.length > 0 && (
+    <nav aria-labelledby="related-heading" className="panel p-6">
+      <h2 id="related-heading" className="text-lg font-semibold">
+        {dict.services.related}
+      </h2>
+      <ul className="mt-4">
+        {related.map((item) => (
+          <li
+            key={item.slug}
+            className="border-t border-[color:var(--color-border)] first:border-t-0 first:[&>a]:pt-0"
+          >
+            <Link
+              href={localePath(lang, `/services/${item.slug}`)}
+              className="group flex items-start gap-3 py-3.5"
+            >
+              <span aria-hidden className="icon-tile h-9 w-9 flex-none">
+                <Icon name={item.icon} className="h-4 w-4" />
+              </span>
+              <span className="flex min-w-0 flex-col gap-1">
+                <span className="text-sm font-medium leading-snug transition group-hover:text-[color:var(--color-accent)]">
+                  {item.title}
+                </span>
+                <span className="line-clamp-2 text-xs leading-relaxed text-[color:var(--color-foreground-muted)]">
+                  {item.summary}
+                </span>
+              </span>
+            </Link>
+          </li>
+        ))}
+      </ul>
+
+      <Link href={localePath(lang, "/services")} className="link-arrow mt-5">
+        {dict.servicesPreview.viewAll}
+        <ArrowRightIcon aria-hidden className="h-4 w-4" />
+      </Link>
+    </nav>
+  );
+
+  const body = (
+    <ServiceBody
+      service={service}
+      lang={lang}
+      dict={dict}
+      modified={modifiedLabel ? { iso: modifiedAt, label: modifiedLabel } : null}
+    />
   );
 
   return (
@@ -141,147 +204,36 @@ export default async function ServiceDetailPage({
       />
 
       <article>
-        <div className="container-h2 grid items-start gap-8 section lg:grid-cols-[1.6fr_1fr] lg:gap-10">
-          <div>
-            <div className="panel p-6 md:p-8">
-              <span aria-hidden className="icon-tile h-11 w-11">
-                <Icon name={service.icon} className="h-5 w-5" />
-              </span>
-              <ServiceDescription text={service.description} lang={lang} />
-              {modifiedLabel && (
-                <p className="mt-5 border-t border-[color:var(--color-border)] pt-4 text-sm text-[color:var(--color-foreground-soft)]">
-                  {`${dict.services.lastUpdated}: `}
-                  <time dateTime={modifiedAt}>{modifiedLabel}</time>
-                </p>
-              )}
-            </div>
-
-            {service.features.length > 0 && (
-              <section aria-labelledby="included-heading" className="mt-8">
-                <h2 id="included-heading" className="type-h3">
-                  {dict.services.included}
-                </h2>
-                <ul className="mt-5 grid gap-4 sm:grid-cols-2">
-                  {service.features.map((feature) => (
-                    <li
-                      key={feature}
-                      className="panel flex items-start gap-3 p-4 copy-sm"
-                    >
-                      <span
-                        aria-hidden
-                        className="mt-0.5 flex h-5 w-5 flex-none items-center justify-center rounded-full border border-[color:var(--color-border-strong)] text-[color:var(--color-accent)]"
-                      >
-                        <CheckIcon className="h-3 w-3" strokeWidth={2.5} />
-                      </span>
-                      {feature}
-                    </li>
-                  ))}
-                </ul>
-              </section>
-            )}
-
-            {faq.length > 0 && (
-              <div className="mt-8">
-                <FaqAccordion
-                  variant="inline"
-                  content={{
-                    label: dict.services.faq.label,
-                    title: dict.services.faqTitle,
-                    items: faq,
-                  }}
-                />
-              </div>
-            )}
+        {children.length > 0 ? (
+          /* Text left, the sub-services right (owner, 2026-12-08). Source
+             order is the phone order — list, copy, contact — and the grid
+             places it on wide screens: the list sticks in the tall first row
+             beside the copy, the contact card closes the second. */
+          <div className="container-h2 grid items-start gap-8 section lg:grid-cols-[1.6fr_1fr] lg:grid-rows-[1fr_auto] lg:gap-x-10">
+            <SubServiceNav
+              lang={lang}
+              parent={{ slug: service.slug, title: service.title }}
+              items={children}
+              heading={`${service.title} — ${dict.services.subServices}`}
+              className="lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1"
+            />
+            <div className="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">{body}</div>
+            <aside className="flex flex-col gap-6 lg:col-start-2 lg:row-start-2">
+              <ServiceContactCard lang={lang} dict={dict} />
+              {relatedNav}
+            </aside>
           </div>
+        ) : (
+          <div className="container-h2 grid items-start gap-8 section lg:grid-cols-[1.6fr_1fr] lg:gap-10">
+            <div>{body}</div>
 
-          {/* Rail: the contact card first, the other services under it. */}
-          <aside className="flex flex-col gap-6 lg:sticky lg:top-24">
-            <div className="panel p-6">
-              <p className="section-label">{dict.services.title}</p>
-              <h2 className="mt-3 text-lg font-semibold">
-                {dict.services.startTitle}
-              </h2>
-              <p className="mt-2.5 copy-sm">
-                {dict.services.startText}
-              </p>
-              <DiscussLink lang={lang} dict={dict} className="btn-primary btn-sm mt-5 w-full">
-                {dict.hero.ctaPrimary}
-                <ArrowRightIcon aria-hidden className="h-4 w-4" />
-              </DiscussLink>
-
-              <address className="mt-5 space-y-2.5 border-t border-[color:var(--color-border)] pt-5 text-sm not-italic text-[color:var(--color-foreground-soft)]">
-                {/* Only a real number; the shipped placeholder is a gap, not a line. */}
-                {phone && (
-                  <div className="flex items-center gap-2.5">
-                    <PhoneIcon
-                      aria-hidden
-                      className="h-4 w-4 flex-none text-[color:var(--color-accent)]"
-                    />
-                    <a
-                      href={telHref(phone)}
-                      className="transition hover:text-[color:var(--color-accent)]"
-                    >
-                      {phone}
-                    </a>
-                  </div>
-                )}
-                <div className="flex items-center gap-2.5">
-                  <EnvelopeIcon
-                    aria-hidden
-                    className="h-4 w-4 flex-none text-[color:var(--color-accent)]"
-                  />
-                  <a
-                    href={`mailto:${dict.contact.email}`}
-                    className="transition hover:text-[color:var(--color-accent)]"
-                  >
-                    {dict.contact.email}
-                  </a>
-                </div>
-              </address>
-            </div>
-
-            {related.length > 0 && (
-              <nav aria-labelledby="related-heading" className="panel p-6">
-                <h2 id="related-heading" className="text-lg font-semibold">
-                  {dict.services.related}
-                </h2>
-                <ul className="mt-4">
-                  {related.map((item) => (
-                    <li
-                      key={item.slug}
-                      className="border-t border-[color:var(--color-border)] first:border-t-0 first:[&>a]:pt-0"
-                    >
-                      <Link
-                        href={localePath(lang, `/services/${item.slug}`)}
-                        className="group flex items-start gap-3 py-3.5"
-                      >
-                        <span aria-hidden className="icon-tile h-9 w-9 flex-none">
-                          <Icon name={item.icon} className="h-4 w-4" />
-                        </span>
-                        <span className="flex min-w-0 flex-col gap-1">
-                          <span className="text-sm font-medium leading-snug transition group-hover:text-[color:var(--color-accent)]">
-                            {item.title}
-                          </span>
-                          <span className="line-clamp-2 text-xs leading-relaxed text-[color:var(--color-foreground-muted)]">
-                            {item.summary}
-                          </span>
-                        </span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-
-                <Link
-                  href={localePath(lang, "/services")}
-                  className="link-arrow mt-5"
-                >
-                  {dict.servicesPreview.viewAll}
-                  <ArrowRightIcon aria-hidden className="h-4 w-4" />
-                </Link>
-              </nav>
-            )}
-          </aside>
-        </div>
+            {/* Rail: the contact card first, the other services under it. */}
+            <aside className="flex flex-col gap-6 lg:sticky lg:top-24">
+              <ServiceContactCard lang={lang} dict={dict} />
+              {relatedNav}
+            </aside>
+          </div>
+        )}
       </article>
 
       {/* Links to our own case pages only — never to the client's site. */}

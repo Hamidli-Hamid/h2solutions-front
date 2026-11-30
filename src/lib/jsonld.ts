@@ -1,7 +1,7 @@
 import { localeUrl, resolveSite, siteConfig } from "@/lib/site-config";
 import { i18n, type Locale } from "@/i18n-config";
 import type { Dictionary } from "@/lib/dictionaries";
-import type { ApiService } from "@/lib/api";
+import { servicePath, type ApiService } from "@/lib/api";
 import { resolveProjectVideo } from "@/lib/video";
 import { contactNumbers, countryName, firstSentence } from "@/lib/format";
 
@@ -223,8 +223,13 @@ export function breadcrumbJsonLd(crumbs: Crumb[]) {
 }
 
 export function serviceJsonLd(service: ApiService, dict: Dictionary, lang: Locale) {
-  const url = localeUrl(lang, `/services/${service.slug}`);
+  const url = localeUrl(lang, servicePath(service));
   const served = areaServed(resolveSite(dict).addressCountry);
+  /* A sub-service names the service it is part of — the parent page's own
+     Service node, by the `@id` that page emits. */
+  const parentUrl = service.parent?.slug
+    ? localeUrl(lang, `/services/${service.parent.slug}`)
+    : null;
 
   return {
     "@context": "https://schema.org",
@@ -236,6 +241,7 @@ export function serviceJsonLd(service: ApiService, dict: Dictionary, lang: Local
     url,
     provider: { "@id": ORGANIZATION_ID },
     ...(served ? { areaServed: served } : {}),
+    ...(parentUrl ? { isRelatedTo: { "@id": `${parentUrl}#service` } } : {}),
     /* Languages belong to the channel the service is bought through, not to
        the Service itself (`inLanguage`/`availableLanguage` are not Service
        properties). */
@@ -262,7 +268,7 @@ export function serviceJsonLd(service: ApiService, dict: Dictionary, lang: Local
  * with a real date — the caller omits it when the API has none.
  */
 export function servicePageJsonLd(service: ApiService, lang: Locale, dateModified: string) {
-  const url = localeUrl(lang, `/services/${service.slug}`);
+  const url = localeUrl(lang, servicePath(service));
 
   return {
     "@context": "https://schema.org",

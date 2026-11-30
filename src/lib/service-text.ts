@@ -224,3 +224,33 @@ export function isFigure(text: string): boolean {
   const plain = plainInline(text).trim();
   return plain.length <= 24 && /\d/.test(plain);
 }
+
+/**
+ * The description as standard markdown, for readers off the site (llms.txt):
+ * each block's heading at `headingLevel`, lists as lists, and every table with
+ * the delimiter row GitHub-flavoured markdown needs to read it as a table —
+ * the mini-format lets an editor leave it out. Blocks are separated by a
+ * blank line, so nothing is run together (H-027).
+ */
+export function descriptionMarkdown(text: string, headingLevel = 3): string {
+  const hashes = "#".repeat(Math.min(Math.max(headingLevel, 1), 6));
+  const cell = (value: string) => value.replace(/\|/g, "\\|").replace(/\s*\n\s*/g, " ");
+  const row = (cells: string[]) => `| ${cells.map(cell).join(" | ")} |`;
+
+  return parseDescription(text)
+    .map(({ heading, groups }) =>
+      [
+        ...(heading ? [`${hashes} ${heading}`] : []),
+        ...groups.map((group) => {
+          if (group.type === "paragraph") return group.text;
+          if (group.type === "list") return group.items.map((item) => `- ${item}`).join("\n");
+          return [
+            row(group.header),
+            row(group.header.map(() => "---")),
+            ...group.rows.map(row),
+          ].join("\n");
+        }),
+      ].join("\n\n"),
+    )
+    .join("\n\n");
+}

@@ -237,6 +237,8 @@
     "included": "What's included?",
     "lastUpdated": "Last updated",
     "related": "Other services",
+    "subServices": "sub-services",
+    "parentLink": "Main service",
     "projectsTitle": "Projects we built with this service",
     "startTitle": "Start your project",
     "startText": "Questions about this service? Send a short brief and we will reply within 24 hours.",

@@ -2,8 +2,9 @@ import { getDictionary } from "@/lib/dictionaries";
 import {
   fetchBlogPosts,
   fetchContent,
+  fetchAllServices,
   fetchProjects,
-  fetchServices,
+  servicePath,
   type ApiContent,
   type ApiService,
 } from "@/lib/api";
@@ -12,7 +13,7 @@ import { i18n, localeNames, type Locale } from "@/i18n-config";
 import { localeUrl, resolveSite, siteConfig } from "@/lib/site-config";
 import { contactNumbers, countryName } from "@/lib/format";
 import { entityDefinition, splitProfiles } from "@/lib/jsonld";
-import { absoluteLinks } from "@/lib/service-text";
+import { absoluteLinks, descriptionMarkdown } from "@/lib/service-text";
 
 /**
  * `/llms.txt` — the site, in one plain-text file, for the language models
@@ -57,24 +58,49 @@ function list(
 }
 
 /**
- * A service's full description (its one-line summary until one is written). A
- * row without a title in this language is skipped rather than filled in from
- * another language, and a service the admin keeps out of the index is left out
- * here too, as in the sitemap.
+ * The services section: each top-level service under its own heading with its
+ * full description as real markdown — lists stay lists and tables stay tables
+ * (H-027: flattened into a list note, they arrived as one run-on line) — and
+ * its sub-services listed under it. A row without a title in this language is
+ * skipped rather than filled in from another language, and a service the
+ * admin keeps out of the index is left out here too, as in the sitemap.
  */
-function serviceItems(services: ApiService[], locale: Locale, content: ApiContent | null) {
+function servicesSection(
+  heading: string,
+  subHeading: (parent: string) => string,
+  services: ApiService[],
+  locale: Locale,
+  content: ApiContent | null,
+): string[] {
   if (!indexable(content, "service-detail")) return [];
-  return services
-    .filter((service) => service.title.trim() !== "" && service.seo?.robots?.index !== false)
-    .map((service) => ({
-      title: service.title,
-      url: localeUrl(locale, `/services/${service.slug}`),
-      /* The description's own markdown is kept — this file is markdown — with
-         its links into the site spelled out in full for a reader off the site. */
-      summary: service.description
-        ? absoluteLinks(service.description, (path) => localeUrl(locale, path))
-        : service.summary,
-    }));
+  const shown = services.filter(
+    (service) => service.title.trim() !== "" && service.seo?.robots?.index !== false,
+  );
+  const url = (service: ApiService) => localeUrl(locale, servicePath(service));
+  const parents = shown.filter((service) => !service.parent);
+  if (parents.length === 0) return [];
+
+  const out = [``, `## ${heading}`];
+  for (const parent of parents) {
+    /* The description's links into the site are spelled out in full for a
+       reader off the site. */
+    const text = parent.description
+      ? descriptionMarkdown(absoluteLinks(parent.description, (path) => localeUrl(locale, path)), 4)
+      : parent.summary.trim();
+    const children = shown.filter((service) => service.parent?.slug === parent.slug);
+
+    out.push(``, `### [${label(parent.title)}](${url(parent)})`);
+    if (text) out.push(``, text);
+    if (children.length > 0) {
+      out.push(
+        ``,
+        `${subHeading(parent.title)}:`,
+        ``,
+        list(children.map((child) => ({ title: child.title, url: url(child), summary: child.summary }))),
+      );
+    }
+  }
+  return out;
 }
 
 export async function GET() {
@@ -86,8 +112,8 @@ export async function GET() {
       getDictionary("en"),
       fetchContent(lang, options),
       fetchContent("en", options),
-      fetchServices(lang, options),
-      fetchServices("en", options),
+      fetchAllServices(lang, options),
+      fetchAllServices("en", options),
       fetchProjects(lang, options),
       fetchBlogPosts(lang, options),
     ]);
@@ -162,15 +188,22 @@ export async function GET() {
     ),
   ];
 
-  const azServices = serviceItems(services, lang, content);
-  if (azServices.length > 0) {
-    sections.push(``, `## ${dict.services.title}`, ``, list(azServices));
-  }
-
-  const enServices = serviceItems(servicesEn, "en", contentEn);
-  if (enServices.length > 0) {
-    sections.push(``, `## Services (English)`, ``, list(enServices));
-  }
+  sections.push(
+    ...servicesSection(
+      dict.services.title,
+      (parent) => `${parent} — ${dict.services.subServices}`,
+      services,
+      lang,
+      content,
+    ),
+    ...servicesSection(
+      "Services (English)",
+      (parent) => `${parent} — ${en.services.subServices}`,
+      servicesEn,
+      "en",
+      contentEn,
+    ),
+  );
 
   if (projects.length > 0) {
     sections.push(

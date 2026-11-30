@@ -5,8 +5,9 @@ import { localeUrl, siteConfig } from "@/lib/site-config";
 import {
   fetchBlogPosts,
   fetchContent,
+  fetchAllServices,
   fetchProjects,
-  fetchServices,
+  servicePath,
   type ApiBlogPost,
   type ApiContent,
   type ApiProject,
@@ -163,7 +164,8 @@ export async function collectSitemapEntries(): Promise<SitemapEntry[]> {
   const options = { timeoutMs: READ_TIMEOUT_MS };
   const [contentPairs, servicePairs, projectPairs, postPairs] = await Promise.all([
     Promise.all(locales.map(async (l) => [l, await fetchContent(l, options)] as const)),
-    Promise.all(locales.map(async (l) => [l, await fetchServices(l, options)] as const)),
+    /* Sub-services included, each with its own languages. */
+    Promise.all(locales.map(async (l) => [l, await fetchAllServices(l, options)] as const)),
     Promise.all(locales.map(async (l) => [l, await fetchProjects(l, options)] as const)),
     Promise.all(locales.map(async (l) => [l, await fetchBlogPosts(l, options)] as const)),
   ]);
@@ -227,11 +229,14 @@ export async function collectSitemapEntries(): Promise<SitemapEntry[]> {
 
     for (const service of services[locale]) {
       if (service.seo?.robots?.index === false) continue;
+      const path = servicePath(service);
 
       entries.push({
-        url: loc(locale, `/services/${service.slug}`),
+        url: loc(locale, path),
         lastModified: recordModified(service),
-        alternates: buildAlternates(`/services/${service.slug}`),
+        /* Only the languages the service is written in — an AZ-only
+           sub-service has no en/ru alternate to point at. */
+        alternates: buildAlternates(path, availableLocales(service.locales)),
         images: images(service.seo?.og_image),
       });
     }

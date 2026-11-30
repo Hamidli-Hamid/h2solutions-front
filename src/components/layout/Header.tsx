@@ -18,9 +18,11 @@ type Props = {
   dict: Dictionary;
   /** Passed to the language switcher; see `LanguageSwitcher`. */
   postLocales: Record<string, Locale[]>;
+  /** Passed to the language switcher; see `LanguageSwitcher`. */
+  serviceLocales?: Record<string, Locale[]>;
 };
 
-export function Header({ lang, dict, postLocales }: Props) {
+export function Header({ lang, dict, postLocales, serviceLocales }: Props) {
   const contactHref = localePath(lang, "/contact");
   const navigation = resolveNav(dict, lang);
   const branding = resolveBranding(dict);
@@ -52,6 +54,7 @@ export function Header({ lang, dict, postLocales }: Props) {
             current={lang}
             label={dict.nav.language}
             postLocales={postLocales}
+            serviceLocales={serviceLocales}
           />
           {chat && (
             <WhatsAppLink

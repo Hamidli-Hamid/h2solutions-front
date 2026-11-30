@@ -11,7 +11,7 @@ import { FaqAccordion } from "@/components/sections/FaqAccordion";
 import { SeoContent } from "@/components/sections/SeoContent";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getDictionary } from "@/lib/dictionaries";
-import { fetchServices } from "@/lib/api";
+import { fetchServices, serviceLinks } from "@/lib/api";
 import { localePath, isLocale } from "@/i18n-config";
 import { pageMetadata } from "@/lib/seo";
 import { getPageSeo } from "@/lib/content";
@@ -112,6 +112,11 @@ export default async function ServicesHubPage({
                     lang={lang}
                     ctaLabel={dict.common.learnMore}
                     index={index}
+                    subLinks={serviceLinks(service.children, lang).map((child) => ({
+                      href: localePath(lang, `/services/${service.slug}/${child.slug}`),
+                      title: child.title,
+                    }))}
+                    subLinksLabel={`${service.title} — ${dict.services.subServices}`}
                   />
                 </li>
               ))}

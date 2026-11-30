@@ -11,7 +11,13 @@ import { CtaBanner } from "@/components/sections/CtaBanner";
 import { ProcessSteps } from "@/components/sections/ProcessSteps";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getDictionary } from "@/lib/dictionaries";
-import { fetchProject, fetchProjects, fetchServices, withFallback } from "@/lib/api";
+import {
+  fetchProject,
+  fetchProjects,
+  fetchServices,
+  serviceLinks,
+  withFallback,
+} from "@/lib/api";
 import { shotsByImage } from "@/lib/project-shots";
 import { localePath, i18n, isLocale } from "@/i18n-config";
 import { buildMetadata, twitterHandleFor } from "@/lib/seo";
@@ -74,9 +80,20 @@ export default async function ProjectDetailPage({
 
   if (!project) notFound();
 
-  /* Shown only for a published service, so the chip never links to a 404. */
+  /* Shown only for a published service in this language, so the chip never
+     links to a 404. A case may be mapped to a sub-service: its chip then
+     links to the nested page. */
   const service = project.service_slug
-    ? services.find((item) => item.slug === project.service_slug && item.title)
+    ? services
+        .flatMap((item) => [
+          { slug: item.slug, title: item.title, path: `/services/${item.slug}` },
+          ...serviceLinks(item.children, lang).map((child) => ({
+            slug: child.slug,
+            title: child.title,
+            path: `/services/${item.slug}/${child.slug}`,
+          })),
+        ])
+        .find((item) => item.slug === project.service_slug && item.title)
     : undefined;
 
   /* The rail beside the text lists the rest of the portfolio. */
@@ -125,7 +142,7 @@ export default async function ProjectDetailPage({
             </DiscussLink>
             {service && (
               <Link
-                href={localePath(lang, `/services/${service.slug}`)}
+                href={localePath(lang, service.path)}
                 className="chip self-center transition hover:border-[color:var(--color-accent)] hover:text-[color:var(--color-accent)]"
               >
                 {dict.portfolio.serviceLabel}:{" "}

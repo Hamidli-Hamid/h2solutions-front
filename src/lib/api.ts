@@ -34,6 +34,16 @@ export type ApiContent = {
   updated?: Record<string, string>;
 };
 
+/** A sub-service as a link: what the lists beside a service page render. */
+export type ApiServiceLink = {
+  slug: string;
+  title: string;
+  summary: string;
+  /** The languages it exists in; read it through `availableLocales`. */
+  locales?: string[];
+  sort_order?: number;
+};
+
 export type ApiService = {
   id: number;
   slug: string;
@@ -50,6 +60,17 @@ export type ApiService = {
    */
   projects?: ApiProjectSummary[];
   sort_order: number;
+  /**
+   * The languages this service exists in. Optional: absent (an older API)
+   * means all of them — read it through `availableLocales`.
+   */
+  locales?: string[];
+  /** The top-level service a sub-service sits under; null or absent for a top-level one. */
+  parent?: { slug: string; title: string } | null;
+  /** A top-level service's sub-services in the requested language, in order. */
+  children?: ApiServiceLink[];
+  /** A sub-service's page only: its parent's sub-services in order, itself included. */
+  siblings?: ApiServiceLink[];
   updated_at?: string | null;
   /** Newest edit across the record and what the page renders with it (SEO row, FAQs). */
   lastmod?: string | null;
@@ -258,8 +279,77 @@ export async function fetchContent(
   return readOne<ApiContent>("/content", locale, options);
 }
 
+/**
+ * The top-level services that exist in `locale` — what every list, menu and
+ * hub shows. The API already answers that way; the filter is here as well so
+ * a sub-service or an untranslated service can never become a dead link, and
+ * so an older API (no `parent`, no `locales`) reads as before.
+ */
 export async function fetchServices(locale: Locale, options?: ReadOptions): Promise<ApiService[]> {
-  return readList<ApiService>("/services", locale, options);
+  const services = await readList<ApiService>("/services", locale, options);
+  return services.filter(
+    (service) => !service.parent && availableLocales(service.locales).includes(locale),
+  );
+}
+
+/**
+ * Every service that exists in `locale`, sub-services included as rows of
+ * their own (each after its parent) — for the sitemap and llms.txt. Falls back
+ * to the plain list when the API predates `?all=1`; it then simply has no
+ * sub-services to add.
+ */
+export async function fetchAllServices(locale: Locale, options?: ReadOptions): Promise<ApiService[]> {
+  const services = await readList<ApiService>("/services?all=1", locale, options);
+  return services.filter((service) => availableLocales(service.locales).includes(locale));
+}
+
+/** A service's route under the language prefix: nested under its parent when it has one. */
+export function servicePath(service: Pick<ApiService, "slug" | "parent">): string {
+  return service.parent?.slug
+    ? `/services/${service.parent.slug}/${service.slug}`
+    : `/services/${service.slug}`;
+}
+
+/**
+ * Sub-service links, normalised; with `locale`, only those that exist in it.
+ * The fields are new and optional, so anything malformed is dropped rather
+ * than rendered as a dead link.
+ */
+export function serviceLinks(list: unknown, locale?: Locale): Array<ApiServiceLink & { locales: Locale[] }> {
+  if (!Array.isArray(list)) return [];
+
+  return list
+    .filter(
+      (item): item is Record<string, unknown> =>
+        isRecord(item) &&
+        typeof item.slug === "string" &&
+        item.slug !== "" &&
+        typeof item.title === "string" &&
+        item.title.trim() !== "",
+    )
+    .map((item) => ({
+      slug: item.slug as string,
+      title: item.title as string,
+      summary: typeof item.summary === "string" ? item.summary : "",
+      locales: availableLocales(item.locales),
+    }))
+    .filter((item) => !locale || item.locales.includes(locale));
+}
+
+/**
+ * Route → languages, for the service pages missing from at least one language
+ * (keys as `slug` or `parent/sub`). The language switcher reads it so it never
+ * links to a translation that 404s.
+ */
+export function partialServiceLocales(services: ApiService[]): Record<string, Locale[]> {
+  const pairs: Array<readonly [string, Locale[]]> = [];
+  for (const service of services) {
+    pairs.push([service.slug, availableLocales(service.locales)]);
+    for (const child of serviceLinks(service.children)) {
+      pairs.push([`${service.slug}/${child.slug}`, child.locales]);
+    }
+  }
+  return Object.fromEntries(pairs.filter(([, locales]) => locales.length < i18n.locales.length));
 }
 
 export async function fetchService(

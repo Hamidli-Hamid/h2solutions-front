@@ -237,6 +237,8 @@
     "included": "Nə daxildir?",
     "lastUpdated": "Son yenilənmə",
     "related": "Digər xidmətlər",
+    "subServices": "alt xidmətlər",
+    "parentLink": "Əsas xidmət",
     "projectsTitle": "Bu xidmətlə qurduğumuz layihələr",
     "startTitle": "Layihəyə başlayaq",
     "startText": "Bu xidmətlə bağlı sualınız var? Qısa brif göndərin, 24 saat ərzində cavab verək.",

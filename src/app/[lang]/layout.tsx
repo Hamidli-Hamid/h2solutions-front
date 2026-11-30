@@ -27,7 +27,13 @@ import { brandAsset } from "@/lib/brand";
 import { getPageSeo } from "@/lib/content";
 import { buildMetadata } from "@/lib/seo";
 import { i18n, isLocale } from "@/i18n-config";
-import { fetchBlogPosts, fetchServices, partialPostLocales, withFallback } from "@/lib/api";
+import {
+  fetchBlogPosts,
+  fetchServices,
+  partialPostLocales,
+  partialServiceLocales,
+  withFallback,
+} from "@/lib/api";
 import {
   founderAliases,
   founderName,
@@ -252,7 +258,12 @@ export default async function LangLayout({
         </a>
         <PointerGlow />
         <RevealObserver />
-        <Header lang={lang} dict={dict} postLocales={partialPostLocales(posts)} />
+        <Header
+          lang={lang}
+          dict={dict}
+          postLocales={partialPostLocales(posts)}
+          serviceLocales={partialServiceLocales(services)}
+        />
         <main id="main-content" className="flex-1">
           {/* Route changes cross-fade inside this boundary (`page` is the
               class the transition rules in globals.css target); the header,

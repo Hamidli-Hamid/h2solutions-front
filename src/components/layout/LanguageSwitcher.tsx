@@ -20,6 +20,8 @@ type Props = {
   label: string;
   /** Slug → languages, for the posts not available in all of them. */
   postLocales: Record<string, Locale[]>;
+  /** `slug` or `parent/sub` → languages, for the service pages not in all of them. */
+  serviceLocales?: Record<string, Locale[]>;
 };
 
 function persistLocaleCookie(locale: Locale) {
@@ -37,7 +39,7 @@ function persistLocaleCookie(locale: Locale) {
  * are in the served HTML of every page, and the control still works with
  * JavaScript off.
  */
-export function LanguageSwitcher({ current, label, postLocales }: Props) {
+export function LanguageSwitcher({ current, label, postLocales, serviceLocales = {} }: Props) {
   const details = useRef<HTMLDetailsElement>(null);
   const pathname = usePathname() ?? localePath(current);
 
@@ -61,6 +63,17 @@ export function LanguageSwitcher({ current, label, postLocales }: Props) {
       !postLocales[slug].includes(locale)
     ) {
       return localePath(locale, "/blog");
+    }
+    /* Likewise a service or sub-service written in fewer languages: that
+       language's services hub instead of a 404. */
+    const serviceKey = segments.slice(1).join("/");
+    if (
+      section === "services" &&
+      serviceKey &&
+      Object.hasOwn(serviceLocales, serviceKey) &&
+      !serviceLocales[serviceKey].includes(locale)
+    ) {
+      return localePath(locale, "/services");
     }
     return localePath(locale, segments.length > 0 ? `/${segments.join("/")}` : "");
   }
