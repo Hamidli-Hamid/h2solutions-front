@@ -24,7 +24,7 @@ export function ServiceContactCard({ lang, dict, className = "", subject }: Prop
 
   return (
     <div className={`panel p-6 ${className}`}>
-      <p className="section-label">{dict.services.title}</p>
+      <p className="section-label">{dict.contact.label}</p>
       <h2 className="mt-3 text-lg font-semibold">{dict.services.startTitle}</h2>
       <p className="mt-2.5 copy-sm">{dict.services.startText}</p>
 
