@@ -42,6 +42,9 @@ export const siteConfig = {
   /* Structured-data values: read by the schema.org markup, not shown on a page. */
   addressLocality: "Baku",
   addressCountry: "AZ",
+  /* Owner, 2026-12-05: «tesis ili 2016. unvan Əhməd Rəcəbli, Çinar Park Business Center». */
+  streetAddress: "Əhməd Rəcəbli küçəsi, Çinar Park Business Center",
+  foundingDate: "2016",
   /* Same rule: a price band is a claim about the business, so it exists only
      when the admin sets one. */
   priceRange: "",

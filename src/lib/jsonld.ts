@@ -158,9 +158,11 @@ export function siteGraphJsonLd({ dict, services, founderNames }: SiteGraphInput
     ...(phone ? { telephone: phone } : {}),
     address: {
       "@type": "PostalAddress",
+      ...(site.streetAddress ? { streetAddress: site.streetAddress } : {}),
       addressLocality: site.addressLocality,
       addressCountry: site.addressCountry,
     },
+    ...(site.foundingDate ? { foundingDate: site.foundingDate } : {}),
     ...(served ? { areaServed: served } : {}),
     ...(knowsAbout.length > 0 ? { knowsAbout } : {}),
     ...(founder ? { founder: { "@id": FOUNDER_ID } } : {}),
