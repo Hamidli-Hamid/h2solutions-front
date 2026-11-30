@@ -43,11 +43,10 @@ export function Hero({ lang, dict, services }: Props) {
     .slice(0, 3);
 
   return (
-    /* `data-spotlight`: the cursor field below follows the pointer across
-       the whole fold. `overflow-hidden` is for the orbit, which is wider than
-       the panel it sits behind and must never widen the page. */
-    <section className="hero-canvas overflow-hidden" data-spotlight>
-      <div aria-hidden className="spotlight" />
+    /* `overflow-hidden` is for the orbit, which is wider than the panel it
+       sits behind and must never widen the page. No cursor spotlight here:
+       the background stays still (owner, 2026-11-30). */
+    <section className="hero-canvas overflow-hidden">
       <OrbitDecor
         className="orbit-in hidden lg:block"
         style={{ right: "-13rem", top: "46%", width: "58rem", height: "58rem", translate: "0 -50%" }}
@@ -64,10 +63,8 @@ export function Hero({ lang, dict, services }: Props) {
             <span className="rise inline-flex w-fit items-center gap-2 rounded-full border border-[color:var(--color-border-strong)] bg-[color:var(--color-background-elevated)]/70 px-3 py-1.5 text-xs font-medium tracking-wide text-[color:var(--color-foreground-soft)] backdrop-blur">
               <span
                 aria-hidden
-                className="relative inline-flex h-1.5 w-1.5 rounded-full bg-[color:var(--color-accent)] shadow-[var(--shadow-glow)]"
-              >
-                <span className="absolute inset-0 animate-ping rounded-full bg-[color:var(--color-accent)] opacity-60 motion-reduce:hidden" />
-              </span>
+                className="inline-flex h-1.5 w-1.5 rounded-full bg-[color:var(--color-accent)] shadow-[var(--shadow-glow)]"
+              />
               {dict.hero.badge}
             </span>
 
@@ -133,8 +130,8 @@ export function Hero({ lang, dict, services }: Props) {
           </div>
 
           {/* RIGHT — core services as a bento block inside one framed panel.
-              `beam-border` runs a slow conic highlight around the frame; the
-              cards inside carry the cursor spotlight. The panel settles in
+              `beam-border` draws a still highlight on part of the frame; the
+              cards inside light up under the cursor. The panel settles in
               (`rise-panel`: a short lift plus a touch of scale) a beat after
               the headline, and its cards cascade in behind it. */}
           <div

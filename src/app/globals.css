@@ -1,13 +1,5 @@
 @import "tailwindcss";
 
-/* Registered so the conic beam angle can be animated — an unregistered
-   custom property is a string and jumps instead of sweeping. */
-@property --beam-angle {
-  syntax: "<angle>";
-  inherits: false;
-  initial-value: 0deg;
-}
-
 /* ---------------------------------------------------------------
    Theme tokens.
 
@@ -66,8 +58,8 @@
    dark theme. The canvas is a near-white (owner, 2026-10-07, picked from
    three previews): pure white was found tiring, the earlier lavender tint
    too much. Slate ink instead of near-black, hairlines kept faint, cards
-   lifted by soft violet shadows, the cyan→violet aurora in the hero only,
-   no page-wide blooms, no grain. The accent is not the brand cyan here: #00f2fe reads
+   lifted by soft violet shadows, a plain canvas with no blooms, aurora or
+   grain. The accent is not the brand cyan here: #00f2fe reads
    1.3:1 on white, so light gets a deepened teal that keeps the hue and
    clears AA, and the neon is kept for the dark theme where it earns it.
    --------------------------------------------------------------- */
@@ -135,22 +127,6 @@
   --h2-chip-tint: 6%;
   --h2-tile-tint: 16%;
   --h2-sheen: rgba(11, 18, 32, 0.05);
-  /* No grain on a flat white page — it only reads as a dirty surface. */
-  --h2-grain-opacity: 0;
-  /* The page-wide blooms are off in light (owner, 2026-10-07 — they made
-     the canvas read as a lavender wash); the percentages are kept so they
-     can be flipped back. The hero aurora below stays on: one soft
-     cyan→violet field behind the headline is the brand colour's only place
-     on the light canvas. */
-  --h2-ambient-opacity: 0;
-  --h2-bloom-1: 22%;
-  --h2-bloom-2: 26%;
-  --h2-bloom-3: 16%;
-  --h2-bloom-4: 20%;
-  --h2-bloom-5: 15%;
-  --h2-aurora-1: 40%;
-  --h2-aurora-2: 34%;
-  --h2-aurora-opacity: 0.85;
   /* Band surfaces: pure white on the near-white canvas, so a long page has
      a rhythm instead of one unbroken field of colour. */
   --h2-band-mix: 100%;
@@ -163,10 +139,8 @@
   --h2-footer-bg: #e0e5f6;
   --h2-placeholder-bg: #e4e9f8;
   --h2-placeholder-mix: 30%;
-  /* Cursor spotlight over the hero, the orbit motif and the header's
-     scrolled shadow. Light needs the stronger spotlight for the same reason
-     as the blooms; the shadow carries the violet like every other shadow. */
-  --h2-spot-mix: 16%;
+  /* The orbit motif and the header's scrolled shadow; the shadow carries
+     the violet like every other shadow. */
   --h2-orbit-opacity: 0.55;
   --h2-header-shadow: 0 14px 32px -26px rgba(62, 40, 160, 0.35);
   /* The Tailwind colour names, re-declared here as well as in `@theme`.
@@ -244,16 +218,6 @@
   --h2-chip-tint: 0%;
   --h2-tile-tint: 0%;
   --h2-sheen: rgba(255, 255, 255, 0.07);
-  --h2-grain-opacity: 0.4;
-  --h2-ambient-opacity: 1;
-  --h2-bloom-1: 11%;
-  --h2-bloom-2: 14%;
-  --h2-bloom-3: 7%;
-  --h2-bloom-4: 10%;
-  --h2-bloom-5: 8%;
-  --h2-aurora-1: 28%;
-  --h2-aurora-2: 24%;
-  --h2-aurora-opacity: 0.55;
   --h2-band-mix: 55%;
   --h2-selection-mix: 40%;
   --h2-selection-fg: #ffffff;
@@ -261,7 +225,6 @@
   --h2-footer-bg: var(--h2-bg-elevated);
   --h2-placeholder-bg: var(--h2-bg-elevated);
   --h2-placeholder-mix: 15%;
-  --h2-spot-mix: 11%;
   --h2-orbit-opacity: 0.4;
   --h2-header-shadow: 0 16px 36px -24px rgba(0, 0, 0, 0.85);
   /* The Tailwind colour names, re-declared here as well as in `@theme`.
@@ -328,20 +291,6 @@
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
     overflow-x: hidden;
-  }
-
-  /* Film grain. Fixed, behind every element's own background but above the
-     body fill, so large flat panels stop banding on cheap screens and the
-     surface reads as a material rather than a void. Lighter in the light
-     theme, where the same noise reads twice as strongly. */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    opacity: var(--h2-grain-opacity);
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.16'/%3E%3C/svg%3E");
   }
 
   ::selection {
@@ -622,9 +571,8 @@
     }
   }
 
-  /* Cyan → violet, with the stop positions drifting so the fill is never
-     quite static. The animation is the only thing motion-reduce removes;
-     the gradient itself stays. */
+  /* Cyan → violet. Held still: no moving light anywhere on the page
+     (owner, 2026-11-30, «arxa fon sakit»). */
   .accent-text {
     background: linear-gradient(
       100deg,
@@ -634,18 +582,11 @@
       var(--color-accent) 100%
     );
     /* 150%, not more: the window the text shows has to include the violet
-       stop at rest, or the headline reads as plain cyan until the drift
-       animation has run for several seconds. */
+       stop, or the headline reads as plain cyan. */
     background-size: 150% 100%;
     -webkit-background-clip: text;
     background-clip: text;
     color: transparent;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .accent-text {
-      animation: hue-drift 14s ease-in-out infinite alternate;
-    }
   }
 
   /* Glow behind the 404 documents. The square mesh that used to sit under it
@@ -660,16 +601,17 @@
   }
 
   /* ---------------------------------------------------------------
-     Technical canvas — the atmospheric layer that runs behind every
-     section of a page. `::after` is the static glow; `::before` is the
-     aurora that drifts across it. With the square mesh gone these two, the
-     grain and the hero's light sweep are the whole background.
+     Technical canvas — the wrapper behind every section of a page. The
+     background is the plain `--color-background`: the aurora, the page-wide
+     blooms, the grain, the hero's light sweep and the cursor spotlight were
+     removed on the owner's word (2026-11-30, «arxa fon sakit olsun …
+     hərəkətli işıqlar gözü yorur»). Do not bring back ambient light here.
      --------------------------------------------------------------- */
   .tech-canvas {
     position: relative;
     isolation: isolate;
-    /* `clip`, not `hidden`: it clips the blurred aurora's bleed and any
-       other ink overflow without making this a scroll container (sticky
+    /* `clip`, not `hidden`: it clips ink overflow without making this a
+       scroll container (sticky
        descendants and `position: fixed` overlays are unaffected). It is also
        what keeps the route transition honest — the page root is the element
        the View Transitions API snapshots, and a snapshot that includes ink
@@ -677,79 +619,11 @@
     overflow: clip;
   }
 
-  /* Two wide colour fields on a slow, offset loop. Transform-only, so it
-     composites on the GPU and never triggers layout or paint. */
-  .tech-canvas::before {
-    content: "";
-    position: absolute;
-    /* Horizontally flush with the section: the fields fade out well before
-       the edges anyway, and bleeding past them widened the document's scroll
-       width, which `overflow-x: hidden` on the body hides but does not undo. */
-    /* Anchored to the top of the canvas. `.tech-canvas` wraps the whole
-       page now, so a percentage offset here is a percentage of the page
-       height and used to push the field thousands of pixels above the fold,
-       where nobody ever saw it (fixed 2026-10-07). */
-    inset: 0 0 auto;
-    height: 120vh;
-    max-height: 1400px;
-    z-index: -3;
-    pointer-events: none;
-    background-image:
-      radial-gradient(
-        40% 34% at 18% 28%,
-        color-mix(in oklab, var(--color-accent-alt) var(--h2-aurora-1), transparent),
-        transparent 70%
-      ),
-      radial-gradient(
-        36% 30% at 82% 16%,
-        color-mix(in oklab, var(--color-accent) var(--h2-aurora-2), transparent),
-        transparent 70%
-      );
-    filter: blur(40px);
-    opacity: var(--h2-aurora-opacity);
-    will-change: transform;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .tech-canvas::before {
-      animation: aurora-drift 26s ease-in-out infinite alternate;
-    }
-  }
-
-  /* The band at the top of a page. It used to draw a 56px square mesh; the
-     mesh is gone and the fold is carried by the ambient colour fields alone,
-     so all this keeps is the stacking context the light sweep needs. */
+  /* The band at the top of a page: the stacking context the orbit motif
+     sits in. */
   .hero-canvas {
     position: relative;
     isolation: isolate;
-  }
-
-  /* A single band of light that sweeps down the hero once every ten seconds
-     — the one piece of ambient motion on the page, so it reads as a
-     signature rather than as decoration. */
-  .hero-canvas::after {
-    content: "";
-    position: absolute;
-    inset-inline: 0;
-    top: 0;
-    height: 34%;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0;
-    background: linear-gradient(
-      to bottom,
-      transparent,
-      color-mix(in oklab, var(--color-accent) 9%, transparent) 55%,
-      transparent
-    );
-    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-    mask-image: linear-gradient(to bottom, #000 55%, transparent 100%);
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .hero-canvas::after {
-      animation: beam-sweep 10s cubic-bezier(0.4, 0, 0.2, 1) infinite;
-    }
   }
 
   /* Home hero only (not `.hero-canvas`, which page headers reuse). From `lg`
@@ -767,29 +641,7 @@
     }
   }
 
-  /* Cursor spotlight over the hero. `PointerGlow` writes `--mx`/`--my` in
-     pixels on the `[data-spotlight]` section and flags it active while the
-     pointer is inside; the field fades in and follows. Touch and keyboard
-     never flag it, so it simply stays off. */
-  .spotlight {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.7s ease;
-    background: radial-gradient(
-      30rem 30rem at var(--mx, 50%) var(--my, 40%),
-      color-mix(in oklab, var(--color-accent) var(--h2-spot-mix), transparent),
-      transparent 70%
-    );
-  }
-  [data-spot-active] .spotlight {
-    opacity: 1;
-  }
-
-  /* Orbit motif — three rings with a few nodes, turning once every ninety
-     seconds. It sits behind the hero panel and in the empty right half of an
+  /* Orbit motif — three still rings with a few nodes. It sits behind the hero panel and in the empty right half of an
      inner page header, and is faded out toward its own edge so it never
      draws a hard circle against the canvas. */
   .orbit {
@@ -801,65 +653,6 @@
     -webkit-mask-image: radial-gradient(closest-side, #000 35%, transparent 100%);
     mask-image: radial-gradient(closest-side, #000 35%, transparent 100%);
   }
-  .orbit-spin {
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    .orbit-spin {
-      animation: orbit-rotate 90s linear infinite;
-    }
-    .orbit-spin-reverse {
-      animation-direction: reverse;
-      animation-duration: 140s;
-    }
-  }
-
-  /* Restrained atmospheric glow — kept low so text stays readable. */
-  .tech-canvas::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -2;
-    pointer-events: none;
-    opacity: var(--h2-ambient-opacity);
-    background-image:
-      radial-gradient(
-        58% 42% at 76% 4%,
-        color-mix(in oklab, var(--color-accent) var(--h2-bloom-1), transparent),
-        transparent 70%
-      ),
-      radial-gradient(
-        48% 30% at 6% 26%,
-        color-mix(in oklab, var(--color-accent-alt) var(--h2-bloom-2), transparent),
-        transparent 72%
-      ),
-      radial-gradient(
-        52% 22% at 88% 52%,
-        color-mix(in oklab, var(--color-accent-alt) var(--h2-bloom-4), transparent),
-        transparent 72%
-      ),
-      radial-gradient(
-        46% 20% at 4% 74%,
-        color-mix(in oklab, var(--color-accent) var(--h2-bloom-5), transparent),
-        transparent 72%
-      ),
-      radial-gradient(
-        60% 26% at 50% 100%,
-        color-mix(in oklab, var(--color-accent) var(--h2-bloom-3), transparent),
-        transparent 75%
-      );
-  }
-
-  @media (max-width: 767px) {
-    .tech-canvas::after {
-      opacity: calc(var(--h2-ambient-opacity) * 0.6);
-    }
-    .tech-canvas::before {
-      opacity: calc(var(--h2-aurora-opacity) * 0.6);
-    }
-  }
-
   /* Full-bleed surface that lifts a whole section off the page canvas.
      One step up in both themes: on a light page it reads as a white shelf
      under the tinted canvas, on a dark one as a slightly raised panel. */
@@ -1090,7 +883,8 @@
     }
   }
 
-  /* Conic light travelling around the border of a panel. Drawn into the
+  /* A still conic highlight on part of a panel's border (it used to travel
+     round; stopped 2026-11-30 with the rest of the moving light). Drawn into the
      1px padding ring only, via two masks composited to exclude the inside,
      so the panel's own background stays untouched. */
   .beam-border {
@@ -1105,7 +899,7 @@
     padding: 1px;
     pointer-events: none;
     background: conic-gradient(
-      from var(--beam-angle) at 50% 50%,
+      from 0deg at 50% 50%,
       transparent 0deg 210deg,
       color-mix(in oklab, var(--color-accent) 85%, transparent) 290deg,
       color-mix(in oklab, var(--color-accent-alt) 90%, transparent) 330deg,
@@ -1119,12 +913,6 @@
       linear-gradient(#000 0 0) content-box,
       linear-gradient(#000 0 0);
     mask-composite: exclude;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .beam-border::before {
-      animation: beam-spin 8s linear infinite;
-    }
   }
 
   /* ---------------------------------------------------------------
@@ -1818,12 +1606,6 @@
   }
 }
 
-@keyframes orbit-rotate {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
 @keyframes header-condense {
   to {
     box-shadow: var(--h2-header-shadow);
@@ -1881,48 +1663,6 @@
   to {
     opacity: var(--h2-orbit-opacity);
     transform: none;
-  }
-}
-
-@keyframes aurora-drift {
-  from {
-    transform: translate3d(-4%, -2%, 0) scale(1);
-  }
-  to {
-    transform: translate3d(6%, 4%, 0) scale(1.12);
-  }
-}
-
-@keyframes beam-sweep {
-  0% {
-    opacity: 0;
-    transform: translateY(-40%);
-  }
-  12% {
-    opacity: 1;
-  }
-  55% {
-    opacity: 1;
-  }
-  75%,
-  100% {
-    opacity: 0;
-    transform: translateY(210%);
-  }
-}
-
-@keyframes beam-spin {
-  to {
-    --beam-angle: 360deg;
-  }
-}
-
-@keyframes hue-drift {
-  from {
-    background-position: 0% 50%;
-  }
-  to {
-    background-position: 100% 50%;
   }
 }
 
