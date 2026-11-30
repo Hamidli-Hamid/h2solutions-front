@@ -27,7 +27,7 @@ export function DiscussLink({ lang, dict, className, magnetic, subject, children
   const template: unknown = dict.services.whatsappMessage;
   const message =
     subject && typeof template === "string" && template.includes("{name}")
-      ? template.replace("{name}", subject)
+      ? template.replace("{name}", () => subject)
       : chat?.message;
   const extra = magnetic ? { "data-magnetic": true } : {};
 
