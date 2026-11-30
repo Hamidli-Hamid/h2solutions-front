@@ -130,7 +130,7 @@ export function ServiceDescription({ text, lang }: Props) {
     /* A block without a heading continues the section above it, so it sits
        at paragraph distance rather than section distance. */
     <section key={index} className={index === 0 ? "mt-5" : block.heading ? "mt-9" : "mt-4"}>
-      {block.heading && <h2 className="text-lg font-semibold">{block.heading}</h2>}
+      {block.heading && <h2 className="text-xl font-semibold md:text-2xl">{block.heading}</h2>}
       {block.groups.map((group, groupIndex) => (
         <Group
           key={groupIndex}

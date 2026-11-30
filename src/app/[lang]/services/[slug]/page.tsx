@@ -210,13 +210,18 @@ export default async function ServiceDetailPage({
              places it on wide screens: the list sticks in the tall first row
              beside the copy, the contact card closes the second. */
           <div className="container-h2 grid items-start gap-8 section lg:grid-cols-[1.6fr_1fr] lg:grid-rows-[1fr_auto] lg:gap-x-10">
-            <SubServiceNav
-              lang={lang}
-              parent={{ slug: service.slug, title: service.title }}
-              items={children}
-              heading={`${service.title} — ${dict.services.subServices}`}
-              className="lg:sticky lg:top-24 lg:col-start-2 lg:row-start-1"
-            />
+            {/* The wrapper fills row 1 so the sticky list is held inside it:
+                sticky on the grid item itself is bounded by the whole grid and
+                slid over the contact card in row 2 on a long page. */}
+            <div className="lg:col-start-2 lg:row-start-1 lg:self-stretch">
+              <SubServiceNav
+                lang={lang}
+                parent={{ slug: service.slug, title: service.title }}
+                items={children}
+                heading={`${service.title} — ${dict.services.subServices}`}
+                className="lg:sticky lg:top-24"
+              />
+            </div>
             <div className="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1">{body}</div>
             <aside className="flex flex-col gap-6 lg:col-start-2 lg:row-start-2">
               <ServiceContactCard lang={lang} dict={dict} subject={service.title} />
