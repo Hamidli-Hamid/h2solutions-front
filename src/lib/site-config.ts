@@ -108,7 +108,6 @@ export const navItems: Array<{ key: NavKey; href: (lang: Locale) => string }> = 
   { key: "home", href: (lang) => localePath(lang) },
   { key: "about", href: (lang) => localePath(lang, "/about") },
   { key: "services", href: (lang) => localePath(lang, "/services") },
-  { key: "pricing", href: (lang) => localePath(lang, "/pricing") },
   { key: "portfolio", href: (lang) => localePath(lang, "/portfolio") },
   { key: "blog", href: (lang) => localePath(lang, "/blog") },
   { key: "contact", href: (lang) => localePath(lang, "/contact") },

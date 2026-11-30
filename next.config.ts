@@ -109,12 +109,28 @@ function movedServiceRedirects() {
   );
 }
 
+/**
+ * Pages the owner closed. /pricing closed 2026-12-05 (owner: «qiymetler sehifesin bagla. reqiblerin coxunda
+ * qiymet yazilmayib»): its indexed and linked URLs move permanently to the contact page in the same language.
+ */
+function closedPageRedirects() {
+  const moves = { "/pricing": "/contact" } as const;
+
+  return Object.entries(moves).flatMap(([from, to]) =>
+    i18n.locales.map((locale) => {
+      const prefix = locale === i18n.defaultLocale ? "" : `/${locale}`;
+      return { source: `${prefix}${from}`, destination: `${prefix}${to}`, permanent: true };
+    }),
+  );
+}
+
 const nextConfig: NextConfig = {
   async redirects() {
     return [
       ...defaultLocaleRedirects(),
       ...retiredLocaleRedirects(),
       ...movedServiceRedirects(),
+      ...closedPageRedirects(),
       ...canonicalHostRedirects(),
     ];
   },

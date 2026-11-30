@@ -16,7 +16,6 @@ import { i18n, localeNames, type Locale } from "@/i18n-config";
 import { localeUrl, resolveSite, siteConfig } from "@/lib/site-config";
 import { contactNumbers, countryName, firstSentence } from "@/lib/format";
 import { entityDefinition, splitProfiles } from "@/lib/jsonld";
-import { amountOf, flagOf, formatAmount } from "@/lib/pricing";
 import { absoluteLinks, descriptionMarkdown } from "@/lib/service-text";
 
 /**
@@ -118,23 +117,6 @@ function servicesSection(
   return out;
 }
 
-/** One line per published price — «name — 600 AZN-dən / ayda» — packages first, as on /pricing. */
-function pricesSection(dict: Dictionary, content: ApiContent | null): string[] {
-  if (!indexable(content, "pricing")) return [];
-  const t = dict.pricing;
-  const format = t.priceFormat.includes("{price}") ? t.priceFormat : "{price} AZN";
-  const rows = [...t.packages, ...t.services].flatMap((row) => {
-    const price = amountOf(row.price);
-    const name = oneLine(row.name);
-    if (price === null || !name) return [];
-    const monthly = "monthly" in row && flagOf(row.monthly);
-    const amount = format.replace("{price}", formatAmount(price, lang));
-    return [`- ${name} — ${amount}${monthly ? ` / ${t.perMonth}` : ""}`];
-  });
-  if (rows.length === 0) return [];
-  return [``, `## ${t.label}`, ``, `${localeUrl(lang, "/pricing")}`, ``, ...rows];
-}
-
 /** Newest first; an undated post sorts last. */
 function newest(posts: ApiBlogPost[]): ApiBlogPost[] {
   const time = (post: ApiBlogPost) => Date.parse(post.published_at ?? "") || 0;
@@ -217,7 +199,6 @@ export async function llmsResponse(variant: LlmsVariant): Promise<Response> {
         { page: "home" as const, title: dict.nav.home, url: url(), summary: dict.hero.subtitle },
         { page: "about" as const, title: dict.about.title, url: url("/about"), summary: dict.about.story },
         { page: "services" as const, title: dict.services.title, url: url("/services"), summary: dict.services.intro },
-        { page: "pricing" as const, title: dict.pricing.title, url: url("/pricing"), summary: dict.pricing.metaDescription },
         /* A listing is named only once it lists something — the empty hubs are
            `noindex` and out of the sitemap for the same reason. */
         ...(allProjects.length > 0
@@ -261,7 +242,6 @@ export async function llmsResponse(variant: LlmsVariant): Promise<Response> {
     ),
   );
 
-  if (variant === "index") sections.push(...pricesSection(dict, content));
 
   if (projects.length > 0) {
     sections.push(
