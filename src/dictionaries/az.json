@@ -32,39 +32,51 @@
     "services": [
       {
         "slug": "web-development",
-        "name": "Veb saytlar",
-        "description": "Korporativ sayt, biznes saytı və landing page — müraciət gətirsin deyə qurulur.",
+        "name": "Veb sayt hazırlanması",
+        "description": "Biznesinizi peşəkar təqdim edən, müştəri etibarı yaradan və müraciətlərə çevrilən veb saytlar.",
         "icon": "heroicon-o-computer-desktop"
+      },
+      {
+        "slug": "e-commerce",
+        "name": "E-commerce həlləri",
+        "description": "Onlayn satışınızı genişləndirən, sifarişləri və satış proseslərini idarə edən mağaza və marketplace platformaları.",
+        "icon": "heroicon-o-shopping-bag"
       },
       {
         "slug": "mobile-apps",
         "name": "Mobil tətbiqlər",
-        "description": "Onlayn mağaza, B2B platforma və marketplace — sizin satışınıza görə qurulur.",
+        "description": "Müştərilərinizə daha yaxın olmağınızı təmin edən iOS və Android tətbiqləri.",
         "icon": "heroicon-o-device-phone-mobile"
       },
       {
-        "slug": "e-commerce",
-        "name": "E-ticarət",
-        "description": "Təhlükəsiz və çevik onlayn mağaza həlləri ilə satışlarınızı artırın.",
-        "icon": "heroicon-o-shopping-bag"
-      },
-      {
-        "slug": "seo-optimization",
-        "name": "SEO xidməti",
-        "description": "CRM, ERP, anbar və satış proqramı — sizin iş qaydanıza görə yazılır.",
-        "icon": "heroicon-o-magnifying-glass"
-      },
-      {
         "slug": "business-automation",
-        "name": "Biznes avtomatlaşdırma",
-        "description": "Proseslərinizi avtomatlaşdırın, vaxta və resurslara qənaət edin.",
+        "name": "Biznes sistemləri",
+        "description": "Gündəlik əməliyyatları sadələşdirən, iş proseslərini birləşdirən və idarəetməni asanlaşdıran sistemlər.",
         "icon": "heroicon-o-cog-6-tooth"
       },
       {
-        "slug": "geo-ai-seo",
-        "name": "GEO (AI üçün SEO)",
-        "description": "Brendinizi AI əsaslı platformalarda daha görünən edin.",
-        "icon": "heroicon-o-viewfinder-circle"
+        "slug": "seo-optimization",
+        "name": "SEO & GEO Xidməti",
+        "description": "Biznesinizin Google axtarışlarında və süni intellekt platformalarının cavablarında görünməsini təmin edən optimizasiya.",
+        "icon": "heroicon-o-magnifying-glass"
+      },
+      {
+        "slug": "ui-ux-branding",
+        "name": "UI/UX dizayn",
+        "description": "İstifadəçilərin rahatlıqla başa düşdüyü, istifadə etdiyi və hərəkətə keçdiyi rəqəmsal interfeyslər.",
+        "icon": "heroicon-o-paint-brush"
+      },
+      {
+        "slug": "advertising",
+        "name": "Reklam xidməti",
+        "description": "Instagram, Facebook və Google reklamı — hər zəng və WhatsApp müraciəti ölçülür.",
+        "icon": "heroicon-o-megaphone"
+      },
+      {
+        "slug": "technical-support",
+        "name": "Texniki dəstək",
+        "description": "Sayt, server, korporativ e-poçt və domen — işlək, təhlükəsiz və yenilənmiş qalsın.",
+        "icon": "heroicon-o-lifebuoy"
       }
     ]
   },

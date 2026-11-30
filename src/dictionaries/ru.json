@@ -32,39 +32,51 @@
     "services": [
       {
         "slug": "web-development",
-        "name": "Веб-сайты",
+        "name": "Создание сайтов",
         "description": "Корпоративный сайт, сайт для бизнеса или лендинг под ключ — чтобы шли заявки.",
         "icon": "heroicon-o-computer-desktop"
       },
       {
-        "slug": "mobile-apps",
+        "slug": "e-commerce",
         "name": "Интернет-магазины",
         "description": "Интернет-магазин, B2B-платформа или маркетплейс — под ваши продажи.",
-        "icon": "heroicon-o-device-phone-mobile"
-      },
-      {
-        "slug": "e-commerce",
-        "name": "E-commerce",
-        "description": "Безопасные и гибкие решения интернет-магазинов для роста продаж.",
         "icon": "heroicon-o-shopping-bag"
       },
       {
-        "slug": "seo-optimization",
-        "name": "Автоматизация бизнеса",
-        "description": "Эффективные SEO-стратегии, повышающие вашу видимость в поиске.",
-        "icon": "heroicon-o-magnifying-glass"
+        "slug": "mobile-apps",
+        "name": "Мобильные приложения",
+        "description": "Приложения для iOS и Android — от идеи до App Store и Google Play.",
+        "icon": "heroicon-o-device-phone-mobile"
       },
       {
         "slug": "business-automation",
         "name": "Автоматизация бизнеса",
-        "description": "Постоянная измеримая работа, чтобы вас находили в Google и в ИИ-поиске.",
+        "description": "POS, склад, CRM и ERP — программы под ваш порядок работы.",
         "icon": "heroicon-o-cog-6-tooth"
       },
       {
-        "slug": "geo-ai-seo",
-        "name": "GEO (SEO для AI)",
-        "description": "Удобный интерфейс, логотип и фирменный стиль, который узнают везде.",
-        "icon": "heroicon-o-viewfinder-circle"
+        "slug": "seo-optimization",
+        "name": "SEO и GEO",
+        "description": "Постоянная измеримая работа, чтобы вас находили в Google и в ИИ-поиске.",
+        "icon": "heroicon-o-magnifying-glass"
+      },
+      {
+        "slug": "ui-ux-branding",
+        "name": "UI/UX-дизайн",
+        "description": "Удобный интерфейс для сайта и приложения: прототип и готовые макеты экранов.",
+        "icon": "heroicon-o-paint-brush"
+      },
+      {
+        "slug": "advertising",
+        "name": "Реклама",
+        "description": "Реклама в Instagram, Facebook и Google — каждый звонок и обращение в WhatsApp на счету.",
+        "icon": "heroicon-o-megaphone"
+      },
+      {
+        "slug": "technical-support",
+        "name": "Техподдержка",
+        "description": "Сайт, сервер, корпоративная почта и домен — работают, защищены и обновлены.",
+        "icon": "heroicon-o-lifebuoy"
       }
     ]
   },

@@ -152,9 +152,9 @@ export function Hero({ lang, dict, services }: Props) {
               </Link>
             </div>
 
-            {/* `auto-rows-fr`: the six cards are the same size, so a row sizes to
+            {/* `auto-rows-fr`: the eight cards are the same size, so a row sizes to
                 its tallest card and both cells fill it. */}
-            <ul className="hero-services relative z-1 grid flex-1 auto-rows-fr gap-3 p-3 sm:grid-cols-2 md:p-3.5 xl:gap-4 xl:p-4">
+            <ul className="hero-services relative z-1 grid flex-1 auto-rows-fr gap-2.5 p-3 sm:grid-cols-2 md:p-3.5 xl:gap-3 xl:p-3.5">
               {cards.map((service, position) => (
                 /* The entrance sits on the `li`, not the card: `rise` keeps
                    its final transform, and on the card that would pin the
@@ -171,16 +171,16 @@ export function Hero({ lang, dict, services }: Props) {
                         ? localePath(lang, `/services/${service.slug}`)
                         : localePath(lang, "/services")
                     }
-                    className="service-card glow-card sheen group flex w-full flex-col p-4 xl:p-5"
+                    className="service-card glow-card sheen group flex w-full flex-col p-3.5 xl:px-4 xl:py-3.5"
                   >
                     <span className="flex items-center gap-3">
                       <span
                         aria-hidden
-                        className="icon-tile h-10 w-10 flex-none xl:h-11 xl:w-11"
+                        className="icon-tile h-9 w-9 flex-none xl:h-10 xl:w-10"
                       >
                         <Icon
                           name={service.icon}
-                          className="h-5 w-5 xl:h-[1.375rem] xl:w-[1.375rem]"
+                          className="h-[1.125rem] w-[1.125rem] xl:h-5 xl:w-5"
                         />
                       </span>
                       <span className="flex-1 text-base font-semibold text-[color:var(--color-foreground)] transition group-hover:text-[color:var(--color-accent)] xl:text-base">
@@ -191,7 +191,9 @@ export function Hero({ lang, dict, services }: Props) {
                       </span>
                     </span>
 
-                    <span className="mt-2.5 copy-sm xl:mt-3 xl:text-sm">
+                    {/* Two lines at most: eight cards have to share the first screen. The
+                        full text stays in the DOM for readers and crawlers. */}
+                    <span className="mt-2 copy-sm line-clamp-2 xl:text-sm">
                       {service.description}
                     </span>
                   </Link>

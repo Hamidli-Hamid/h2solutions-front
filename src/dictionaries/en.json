@@ -37,34 +37,46 @@
         "icon": "heroicon-o-computer-desktop"
       },
       {
-        "slug": "mobile-apps",
+        "slug": "e-commerce",
         "name": "Ecommerce Development",
         "description": "Online stores, B2B platforms and marketplaces, built around how you sell.",
-        "icon": "heroicon-o-device-phone-mobile"
-      },
-      {
-        "slug": "e-commerce",
-        "name": "Mobile App Development",
-        "description": "iOS and Android apps, from idea to the App Store and Google Play.",
         "icon": "heroicon-o-shopping-bag"
       },
       {
-        "slug": "seo-optimization",
-        "name": "Custom Software",
-        "description": "POS, inventory, CRM and ERP software written around the way you work.",
-        "icon": "heroicon-o-magnifying-glass"
+        "slug": "mobile-apps",
+        "name": "Mobile App Development",
+        "description": "iOS and Android apps, from idea to the App Store and Google Play.",
+        "icon": "heroicon-o-device-phone-mobile"
       },
       {
         "slug": "business-automation",
-        "name": "Business automation",
-        "description": "Automate your processes and save time as well as resources.",
+        "name": "Custom Software",
+        "description": "POS, inventory, CRM and ERP software written around the way you work.",
         "icon": "heroicon-o-cog-6-tooth"
       },
       {
-        "slug": "geo-ai-seo",
+        "slug": "seo-optimization",
+        "name": "SEO & GEO",
+        "description": "Measured, ongoing work to get you found on Google and in AI search.",
+        "icon": "heroicon-o-magnifying-glass"
+      },
+      {
+        "slug": "ui-ux-branding",
         "name": "UI/UX Design & Branding",
         "description": "Interfaces that are easy to use, plus a logo and identity people recognize.",
-        "icon": "heroicon-o-viewfinder-circle"
+        "icon": "heroicon-o-paint-brush"
+      },
+      {
+        "slug": "advertising",
+        "name": "Advertising",
+        "description": "Instagram, Facebook and Google ads, with every call and WhatsApp inquiry measured.",
+        "icon": "heroicon-o-megaphone"
+      },
+      {
+        "slug": "technical-support",
+        "name": "Technical Support",
+        "description": "Site, server, business email and domain — kept running, secure and up to date.",
+        "icon": "heroicon-o-lifebuoy"
       }
     ]
   },
