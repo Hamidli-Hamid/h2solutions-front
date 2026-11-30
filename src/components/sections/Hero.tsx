@@ -191,9 +191,7 @@ export function Hero({ lang, dict, services }: Props) {
                       </span>
                     </span>
 
-                    {/* Two lines at most: eight cards have to share the first screen. The
-                        full text stays in the DOM for readers and crawlers. */}
-                    <span className="mt-2 copy-sm line-clamp-2 xl:text-sm">
+                    <span className="mt-2 copy-sm xl:text-sm">
                       {service.description}
                     </span>
                   </Link>
