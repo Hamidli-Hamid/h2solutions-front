@@ -1474,6 +1474,174 @@
     }
   }
 
+  /* ---------------------------------------------------------------
+     Service description — the link, list and table its mini-format
+     renders (lib/service-text.ts). The article body's values, on classes:
+     this text shares a panel with other blocks, so element selectors
+     would reach past it.
+     --------------------------------------------------------------- */
+  .copy-link {
+    color: var(--color-accent);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: color-mix(in oklab, var(--color-accent) 45%, transparent);
+    transition: text-decoration-color 0.2s ease;
+  }
+  .copy-link:hover {
+    text-decoration-color: var(--color-accent);
+  }
+  .copy-link:active {
+    color: var(--color-foreground);
+  }
+  .copy-list {
+    color: var(--color-foreground-soft);
+    font-size: 1rem;
+    line-height: 1.85;
+    overflow-wrap: break-word;
+  }
+  .copy-list > li {
+    position: relative;
+    padding-left: 1.5rem;
+  }
+  .copy-list > li::before {
+    content: "";
+    position: absolute;
+    left: 0.25rem;
+    top: 0.8em;
+    height: 5px;
+    width: 5px;
+    border-radius: 999px;
+    background: var(--color-accent);
+  }
+  .copy-list > li + li {
+    margin-top: 0.5rem;
+  }
+  /* A table needs about 7.5rem a column; with less, its rows become cards
+     (below). The wrapper is the container that layout is sized by — not the
+     viewport: the description column is narrower at 1024px, beside the rail,
+     than at 768px. Past four columns the wrapper is narrowed in proportion
+     and the table widened back by the same factor, so the one 30rem query
+     (4 × 7.5rem) holds for any column count and the table still fills the
+     panel. */
+  .copy-table {
+    --copy-cols: 4;
+    container-type: inline-size;
+    width: calc(100% * 4 / var(--copy-cols));
+  }
+  .copy-table[data-cols="5"] {
+    --copy-cols: 5;
+  }
+  .copy-table[data-cols="6"] {
+    --copy-cols: 6;
+  }
+  .copy-table[data-cols="7"] {
+    --copy-cols: 7;
+  }
+  .copy-table[data-cols="8"] {
+    --copy-cols: 8;
+  }
+  .copy-table table {
+    width: calc(100% * var(--copy-cols) / 4);
+    border-collapse: collapse;
+    color: var(--color-foreground-soft);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  .copy-table th,
+  .copy-table td {
+    border: 1px solid var(--color-border);
+    padding: 0.625rem 0.75rem;
+    text-align: left;
+    vertical-align: top;
+    /* A long word gives way before the table outgrows the panel. */
+    overflow-wrap: anywhere;
+  }
+  /* A tint, not the elevated surface the article tables use: the panel under
+     this table already is that surface. */
+  .copy-table th {
+    background: color-mix(in oklab, var(--color-accent) 8%, transparent);
+    border-bottom-color: var(--color-border-strong);
+    color: var(--color-foreground);
+    font-weight: 600;
+    /* A column is never narrower than the longest word of its heading. */
+    overflow-wrap: break-word;
+  }
+  .copy-table .copy-figure {
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+  }
+  /* A link that is a cell's whole content is a control, not a word in a
+     sentence: the padding makes it 40px tall to a finger, the margin gives
+     the row its height back. */
+  .copy-table .copy-link {
+    display: inline-block;
+    padding-block: 0.5rem;
+    margin-block: -0.5rem;
+  }
+  /* Every row becomes a card — its first cell the title, each other value
+     beside its column name — instead of a table that scrolls sideways. A
+     value that does not fit beside its name drops under it. The header row
+     stays in the accessibility tree. */
+  @container (max-width: 30rem) {
+    .copy-table table,
+    .copy-table tbody,
+    .copy-table tr,
+    .copy-table td {
+      display: block;
+    }
+    .copy-table thead:not(:only-child) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .copy-table tbody tr {
+      border: 1px solid var(--color-border);
+      border-radius: var(--radius-md);
+      padding: 0.25rem 0.875rem;
+    }
+    .copy-table tbody tr + tr {
+      margin-top: 0.75rem;
+    }
+    .copy-table td {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      column-gap: 1rem;
+      border: 0;
+      padding: 0.5rem 0;
+    }
+    .copy-table td + td {
+      border-top: 1px solid var(--color-border);
+    }
+    .copy-table td:empty {
+      display: none;
+    }
+    /* The second `content` gives the name an empty spoken form where that is
+       supported: the header cell already names the value to a screen reader. */
+    .copy-table td::before {
+      content: attr(data-label);
+      content: attr(data-label) / "";
+      color: var(--color-foreground-muted);
+      white-space: normal;
+    }
+    .copy-table td > span {
+      margin-left: auto;
+    }
+    .copy-table td:first-child {
+      color: var(--color-foreground);
+      font-weight: 600;
+    }
+    .copy-table td:first-child::before {
+      content: none;
+    }
+    .copy-table td:first-child > span {
+      margin-left: 0;
+    }
+  }
+
   /* Connector that draws itself as the process band scrolls into view.
      `scaleX` only, from the leading edge, so it composites on the GPU. */
   .line-grow {

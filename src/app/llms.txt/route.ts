@@ -12,6 +12,7 @@ import { i18n, localeNames, type Locale } from "@/i18n-config";
 import { localeUrl, resolveSite, siteConfig } from "@/lib/site-config";
 import { contactNumbers, countryName } from "@/lib/format";
 import { entityDefinition, splitProfiles } from "@/lib/jsonld";
+import { absoluteLinks } from "@/lib/service-text";
 
 /**
  * `/llms.txt` — the site, in one plain-text file, for the language models
@@ -68,7 +69,11 @@ function serviceItems(services: ApiService[], locale: Locale, content: ApiConten
     .map((service) => ({
       title: service.title,
       url: localeUrl(locale, `/services/${service.slug}`),
-      summary: service.description || service.summary,
+      /* The description's own markdown is kept — this file is markdown — with
+         its links into the site spelled out in full for a reader off the site. */
+      summary: service.description
+        ? absoluteLinks(service.description, (path) => localeUrl(locale, path))
+        : service.summary,
     }));
 }
 

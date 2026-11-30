@@ -30,26 +30,7 @@ import {
   servicePageJsonLd,
 } from "@/lib/jsonld";
 import { DiscussLink } from "@/components/ui/DiscussLink";
-
-/**
- * The description is plain text from a textarea: a blank line starts a new
- * paragraph, and a block opening with "## " carries its own H2. Nothing else
- * is interpreted, so text written before this convention renders as it did —
- * as paragraphs.
- */
-function descriptionBlocks(text: string): { heading: string | null; body: string }[] {
-  return text
-    .replace(/\r\n?/g, "\n")
-    .split(/\n\s*\n/)
-    .map((block) => block.trim())
-    .filter(Boolean)
-    .map((block) => {
-      const match = block.match(/^##\s+([^\n]+)\n?([\s\S]*)$/);
-      return match
-        ? { heading: match[1].trim(), body: match[2].trim() }
-        : { heading: null, body: block };
-    });
-}
+import { ServiceDescription } from "@/components/ui/ServiceDescription";
 
 export async function generateStaticParams() {
   const all = await Promise.all(
@@ -166,22 +147,7 @@ export default async function ServiceDetailPage({
               <span aria-hidden className="icon-tile h-11 w-11">
                 <Icon name={service.icon} className="h-5 w-5" />
               </span>
-              {descriptionBlocks(service.description).map((block, index) => (
-                <section key={index} className={index === 0 ? "mt-5" : "mt-7"}>
-                  {block.heading && (
-                    <h2 className="text-lg font-semibold">{block.heading}</h2>
-                  )}
-                  {block.body && (
-                    <p
-                      className={`text-base leading-[1.85] text-[color:var(--color-foreground-soft)] ${
-                        block.heading ? "mt-3" : ""
-                      }`}
-                    >
-                      {block.body}
-                    </p>
-                  )}
-                </section>
-              ))}
+              <ServiceDescription text={service.description} lang={lang} />
               {modifiedLabel && (
                 <p className="mt-5 border-t border-[color:var(--color-border)] pt-4 text-sm text-[color:var(--color-foreground-soft)]">
                   {`${dict.services.lastUpdated}: `}
