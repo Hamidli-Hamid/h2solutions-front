@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/security-gate.mjs",
     "build": "next build",
+    "security:gate": "node scripts/security-gate.mjs",
     "start": "next start",
     "icons": "node scripts/generate-icons.mjs",
     "lint": "eslint"

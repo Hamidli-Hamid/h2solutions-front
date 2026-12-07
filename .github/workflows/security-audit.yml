@@ -1,4 +1,5 @@
-# SEC-0105 (2026-12-07): fail loudly when a production dependency carries a critical advisory.
+# SEC-0105 (2026-12-07; high + next floor since 2026-12-08): fail loudly when a production dependency
+# carries a high/critical advisory or next is below the safe floor.
 # Audit only — this workflow never builds for release and never deploys.
 name: security-audit
 
@@ -25,5 +26,7 @@ jobs:
           cache: "npm"
       - name: Install (lockfile only, no scripts)
         run: npm ci --ignore-scripts --no-fund
-      - name: npm audit (production dependencies, critical)
-        run: npm audit --omit=dev --audit-level=critical
+      # 2026-12-08: level high + the next version floor (scripts/security-gate.mjs). The same
+      # script runs as `prebuild`, so the Docker image build of ../deploy-docker.sh refuses too.
+      - name: Security gate (next floor + npm audit, production deps)
+        run: node scripts/security-gate.mjs
