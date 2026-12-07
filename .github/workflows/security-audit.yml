@@ -1,0 +1,29 @@
+# SEC-0105 (2026-12-07): fail loudly when a production dependency carries a critical advisory.
+# Audit only — this workflow never builds for release and never deploys.
+name: security-audit
+
+on:
+  push:
+  schedule:
+    - cron: "0 5 * * 1" # Mondays 05:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  npm-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - name: Install (lockfile only, no scripts)
+        run: npm ci --ignore-scripts --no-fund
+      - name: npm audit (production dependencies, critical)
+        run: npm audit --omit=dev --audit-level=critical

@@ -1,0 +1,9 @@
+# SEC-0105 (2026-12-07): surface security and version updates for the npm tree weekly.
+# Dependabot only opens pull requests; nothing here deploys (deploys run from ../deploy-front.sh).
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5

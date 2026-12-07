@@ -140,11 +140,10 @@ const nextConfig: NextConfig = {
     // The root layout sits under `[lang]`, so a 404 for an unmatched URL has no
     // layout to render into — app/global-not-found.tsx supplies the document.
     globalNotFound: true,
-    // Route changes run inside the browser's View Transitions API, so the
-    // `<ViewTransition>` boundary around the page content in the `[lang]`
-    // layout cross-fades the old page into the new one instead of swapping
-    // them in a single frame. Browsers without the API swap as before.
-    viewTransition: true,
+    // `experimental.viewTransition` was removed in Next 16.3: the App Router
+    // now runs route changes inside the View Transitions API by default, so
+    // the `<ViewTransition>` boundary in the `[lang]` layout keeps working
+    // without a flag.
   },
   images: {
     formats: ["image/avif", "image/webp"],
@@ -171,20 +170,16 @@ const nextConfig: NextConfig = {
         protocol: "https",
         hostname: "storage.h2solutions.az",
       },
-      {
-        protocol: "http",
-        hostname: "localhost",
-        port: "8888",
-      },
-      {
-        protocol: "http",
-        hostname: "127.0.0.1",
-        port: "8888",
-      },
-      {
-        protocol: "http",
-        hostname: "nginx",
-      },
+      // Plain-http local backends are for development only (SEC-0105): a
+      // production optimizer must never be pointed at a loopback or
+      // container-network origin.
+      ...(process.env.NODE_ENV !== "production"
+        ? [
+            { protocol: "http" as const, hostname: "localhost", port: "8888" },
+            { protocol: "http" as const, hostname: "127.0.0.1", port: "8888" },
+            { protocol: "http" as const, hostname: "nginx" },
+          ]
+        : []),
     ],
   },
   async headers() {
