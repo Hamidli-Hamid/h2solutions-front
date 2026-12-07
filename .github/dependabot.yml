@@ -7,3 +7,7 @@ updates:
     schedule:
       interval: "weekly"
     open-pull-requests-limit: 5
+    # Minor and patch only: major upgrades (e.g. Tailwind, TypeScript, Next majors) are planned by hand.
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
