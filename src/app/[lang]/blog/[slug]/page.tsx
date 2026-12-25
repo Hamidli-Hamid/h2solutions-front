@@ -160,8 +160,12 @@ export default async function BlogPostPage({
               src={post.cover_image}
               alt={post.title}
               fill
-              priority
-              sizes="(min-width: 1280px) 80rem, 100vw"
+              /* The largest paint on the page. Next 16's `priority` only preloads
+                 it; the high fetch priority has to be asked for. `sizes` is the
+                 container less its padding. */
+              loading="eager"
+              fetchPriority="high"
+              sizes="(min-width: 92rem) 89rem, (min-width: 768px) calc(100vw - 3rem), calc(100vw - 2rem)"
               className="object-cover"
             />
           </div>
