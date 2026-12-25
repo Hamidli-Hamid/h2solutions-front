@@ -4,6 +4,7 @@ import type { Dictionary } from "@/lib/dictionaries";
 import { servicePath, type ApiService } from "@/lib/api";
 import { resolveProjectVideo } from "@/lib/video";
 import { contactNumbers, countryName, firstSentence } from "@/lib/format";
+import { plainInline } from "@/lib/service-text";
 
 type Node = Record<string, unknown>;
 
@@ -437,7 +438,7 @@ export function faqJsonLd(items: { question: string; answer: string }[]) {
     mainEntity: items.map((item) => ({
       "@type": "Question",
       name: item.question,
-      acceptedAnswer: { "@type": "Answer", text: item.answer },
+      acceptedAnswer: { "@type": "Answer", text: plainInline(item.answer) },
     })),
   };
 }

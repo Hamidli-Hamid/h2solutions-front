@@ -4,7 +4,9 @@ import Image from "next/image";
 import { useId, useState } from "react";
 import { MinusIcon, PlusIcon } from "@heroicons/react/24/outline";
 
+import { InlineText } from "@/components/ui/InlineText";
 import { SectionHeading } from "@/components/ui/SectionHeading";
+import type { Locale } from "@/i18n-config";
 
 /** Shape every FAQ block shares — home, services and any page added later. */
 export type FaqContent = {
@@ -15,6 +17,8 @@ export type FaqContent = {
 
 type Props = {
   content: FaqContent;
+  /** Set where answers may hold `[label](/internal-path)` links (the service pages); without it they are plain text. */
+  lang?: Locale;
   /**
    * `section` is the full-width band with its own container; `inline` drops
    * the wrapper and stacks the questions, for use inside a page column.
@@ -32,7 +36,7 @@ type Props = {
 
 export type SideImage = { src: string; alt: string; width: number; height: number };
 
-export function FaqAccordion({ content: t, variant = "section", index, image }: Props) {
+export function FaqAccordion({ content: t, lang, variant = "section", index, image }: Props) {
   const baseId = useId();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
   const inline = variant === "inline";
@@ -122,7 +126,7 @@ export function FaqAccordion({ content: t, variant = "section", index, image }: 
                   className={`overflow-hidden ${open ? "visible" : "invisible"}`}
                 >
                   <p className="copy border-t border-[color:var(--color-border)] py-4 pl-8">
-                    {item.answer}
+                    {lang ? <InlineText text={item.answer} lang={lang} /> : item.answer}
                   </p>
                 </div>
               </div>

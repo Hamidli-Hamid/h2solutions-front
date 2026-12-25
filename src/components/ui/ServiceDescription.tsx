@@ -1,14 +1,11 @@
-import type { ReactNode } from "react";
-import Link from "next/link";
-
-import { localePath, type Locale } from "@/i18n-config";
+import { inline } from "@/components/ui/InlineText";
+import type { Locale } from "@/i18n-config";
 import {
   isFigure,
   parseDescription,
   parseInline,
   plainInline,
   type DescriptionGroup,
-  type InlineNode,
 } from "@/lib/service-text";
 
 type Props = {
@@ -16,27 +13,6 @@ type Props = {
   text: string;
   lang: Locale;
 };
-
-function inline(nodes: InlineNode[], lang: Locale): ReactNode {
-  // A lone run of text stays a bare string: copy without markup renders as it always did.
-  if (nodes.length === 1 && nodes[0].type === "text") return nodes[0].text;
-
-  return nodes.map((node, index) => {
-    if (node.type === "text") return node.text;
-    if (node.type === "strong") {
-      return (
-        <strong key={index} className="font-semibold text-[color:var(--color-foreground)]">
-          {inline(node.children, lang)}
-        </strong>
-      );
-    }
-    return (
-      <Link key={index} href={localePath(lang, node.path)} className="copy-link">
-        {inline(node.children, lang)}
-      </Link>
-    );
-  });
-}
 
 function Group({
   group,

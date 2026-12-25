@@ -79,6 +79,7 @@ export function ServiceBody({ service, lang, dict, modified }: Props) {
       {faq.length > 0 && (
         <div className="mt-8">
           <FaqAccordion
+            lang={lang}
             variant="inline"
             content={{
               label: dict.services.faq.label,
