@@ -163,13 +163,24 @@ export function firstSentence(text: string | null | undefined): string {
 }
 
 /**
- * The English name of an ISO 3166 country code ("AZ" → "Azerbaijan"), for
- * structured data. "" when the code is not one Intl knows.
+ * The name part of a title that explains itself after « — » or «: »
+ * ("iOS tətbiqlərinin hazırlanması — iPhone və iPad üçün"), for a list where
+ * the explanation is noise. The whole title when nothing stands before it.
  */
-export function countryName(code: string | null | undefined): string {
+export function shortTitle(title: string): string {
+  const clean = title.trim();
+  return clean.split(/ — |: /, 1)[0].trim() || clean;
+}
+
+/**
+ * The name of an ISO 3166 country code ("AZ" → "Azerbaijan"), in English unless
+ * asked otherwise — English is what structured data carries. "" when the code
+ * is not one Intl knows.
+ */
+export function countryName(code: string | null | undefined, lang: Locale = "en"): string {
   if (!code) return "";
   try {
-    const name = new Intl.DisplayNames(["en"], { type: "region" }).of(code.toUpperCase());
+    const name = new Intl.DisplayNames([lang], { type: "region" }).of(code.toUpperCase());
     return name && name !== code.toUpperCase() ? name : "";
   } catch {
     return "";

@@ -3,6 +3,7 @@ import { EnvelopeIcon, MapPinIcon, PhoneIcon } from "@heroicons/react/24/outline
 
 import { H2Logo } from "@/components/ui/H2Logo";
 import { NewsletterForm } from "./NewsletterForm";
+import { ServiceDirectory } from "./ServiceDirectory";
 import {
   resolveBranding,
   resolveNav,
@@ -217,6 +218,8 @@ export function Footer({ lang, dict, services }: Props) {
           />
         </div>
       </div>
+
+      <ServiceDirectory lang={lang} services={services} title={dict.footer.directoryTitle} />
 
       {/* Oversized wordmark bled off the bottom edge — decorative, hidden
           from assistive technology, and clipped by the footer so it can never

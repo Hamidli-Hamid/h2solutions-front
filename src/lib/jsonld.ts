@@ -1,4 +1,4 @@
-import { localeUrl, resolveSite, siteConfig } from "@/lib/site-config";
+import { localeUrl, resolveSite, siteConfig, type SiteProfile } from "@/lib/site-config";
 import { i18n, type Locale } from "@/i18n-config";
 import type { Dictionary } from "@/lib/dictionaries";
 import { servicePath, type ApiService } from "@/lib/api";
@@ -375,8 +375,9 @@ export function blogPostingJsonLd(
     author?: { name: string | null; url?: string | null };
   },
   lang: Locale,
-  /** `resolveSite(dict).founder` — a post by the founder points at `#founder`. */
-  founder: string,
+  /** `resolveSite(dict)` — a post by the founder points at `#founder`, one by
+      the company's own account at the company. */
+  site: Pick<SiteProfile, "brand" | "founder">,
 ) {
   const url = localeUrl(lang, `/blog/${post.slug}`);
 
@@ -395,18 +396,30 @@ export function blogPostingJsonLd(
       // modified the day it went up is a fabricated date either way.
       dateModified: post.updated_at || post.published_at,
     }),
-    author: authorNode(post.author, founder),
+    author: authorNode(post.author, site),
     publisher: { "@id": ORGANIZATION_ID },
     isPartOf: { "@id": localeUrl(lang, "/blog#blog") },
   };
 }
 
+/**
+ * True for the admin panel's own account ("H2 Admin", "H2 Solutions Admin"):
+ * the opening words of the brand followed by "Admin". It names a login, not a
+ * person, so a post it published is the company's.
+ */
+export function isBrandAccount(name: string | null | undefined, brand: string): boolean {
+  const words = (name ?? "").trim().toLowerCase().split(/\s+/);
+  if (words.pop() !== "admin" || words.length === 0) return false;
+  const brandWords = brand.trim().toLowerCase().split(/\s+/);
+  return words.every((word, index) => word === brandWords[index]);
+}
+
 function authorNode(
   author: { name: string | null; url?: string | null } | undefined,
-  founder: string,
+  { brand, founder }: Pick<SiteProfile, "brand" | "founder">,
 ): Node {
   const name = author?.name?.trim();
-  if (!name) return { "@id": ORGANIZATION_ID };
+  if (!name || isBrandAccount(name, brand)) return { "@id": ORGANIZATION_ID };
   if (founder && name.toLocaleLowerCase() === founder.trim().toLocaleLowerCase()) {
     return { "@id": FOUNDER_ID };
   }

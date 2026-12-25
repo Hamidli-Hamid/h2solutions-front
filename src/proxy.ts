@@ -37,7 +37,7 @@ export function proxy(request: NextRequest) {
     const url = request.nextUrl.clone();
     const tail = rest.length > 0 ? `/${rest.join("/")}` : "";
     url.pathname = localePath(first.toLowerCase() as Locale, tail);
-    return NextResponse.redirect(url, 308);
+    return NextResponse.redirect(url, 301);
   }
 
   // A real prefix (`/en/about`): the route tree already matches it.

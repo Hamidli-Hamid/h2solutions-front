@@ -39,7 +39,10 @@ import { SubServiceNav } from "@/components/ui/SubServiceNav";
 /**
  * A sub-service asked for at the top level (`/services/geo-ai-seo`) lives at
  * its nested URL; send it there permanently rather than serve a duplicate or
- * a 404 for an address that may be linked.
+ * a 404 for an address that may be linked. The one permanent redirect here that
+ * is still a 308: a page can only throw 303, 307 or 308 (`RedirectStatusCode`).
+ * A nested URL that was really published gets a 301 in `next.config.ts`
+ * (`movedServiceRedirects`), which answers before this does.
  */
 function redirectIfNested(service: ApiService, lang: Locale) {
   if (service.parent?.slug) permanentRedirect(localePath(lang, servicePath(service)));

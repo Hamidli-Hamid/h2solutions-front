@@ -1,6 +1,6 @@
 import "server-only";
 
-import { getDictionary, type Dictionary } from "@/lib/dictionaries";
+import { getDictionary } from "@/lib/dictionaries";
 import {
   fetchBlogPosts,
   fetchContent,
@@ -14,8 +14,8 @@ import {
 import type { PageKey } from "@/lib/content";
 import { i18n, localeNames, type Locale } from "@/i18n-config";
 import { localeUrl, resolveSite, siteConfig } from "@/lib/site-config";
-import { contactNumbers, countryName, firstSentence } from "@/lib/format";
-import { entityDefinition, splitProfiles } from "@/lib/jsonld";
+import { contactNumbers, countryName, firstSentence, projectChat, shortTitle } from "@/lib/format";
+import { entityDefinition, founderAliases, founderName, splitProfiles } from "@/lib/jsonld";
 import { absoluteLinks, descriptionMarkdown } from "@/lib/service-text";
 
 /**
@@ -67,12 +67,32 @@ function list(items: Array<{ title: string; url: string; summary?: string | null
 }
 
 /**
+ * The services one language lists: the top-level ones and, per parent, its
+ * sub-services. A row without a title in this language is skipped rather than
+ * filled in from another language, and a service the admin keeps out of the
+ * index is left out here too, as in the sitemap.
+ */
+function listedServices(
+  services: ApiService[],
+  content: ApiContent | null,
+): Array<{ parent: ApiService; children: ApiService[] }> {
+  if (!indexable(content, "service-detail")) return [];
+  const shown = services.filter(
+    (service) => service.title.trim() !== "" && service.seo?.robots?.index !== false,
+  );
+  return shown
+    .filter((service) => !service.parent)
+    .map((parent) => ({
+      parent,
+      children: shown.filter((service) => service.parent?.slug === parent.slug),
+    }));
+}
+
+/**
  * One language's services: each top-level service under its own heading, then
  * its sub-services as a list. The index gives a parent its summary; the full
  * file its whole description as real markdown — lists stay lists and tables
- * stay tables (H-027). A row without a title in this language is skipped
- * rather than filled in from another language, and a service the admin keeps
- * out of the index is left out here too, as in the sitemap.
+ * stay tables (H-027).
  */
 function servicesSection(
   variant: LlmsVariant,
@@ -82,23 +102,18 @@ function servicesSection(
   locale: Locale,
   content: ApiContent | null,
 ): string[] {
-  if (!indexable(content, "service-detail")) return [];
-  const shown = services.filter(
-    (service) => service.title.trim() !== "" && service.seo?.robots?.index !== false,
-  );
   const url = (service: ApiService) => localeUrl(locale, servicePath(service));
-  const parents = shown.filter((service) => !service.parent);
-  if (parents.length === 0) return [];
+  const groups = listedServices(services, content);
+  if (groups.length === 0) return [];
 
   const out = [``, `## ${heading}`];
-  for (const parent of parents) {
+  for (const { parent, children } of groups) {
     /* The description's links into the site are spelled out in full for a
        reader off the site. */
     const text =
       variant === "full" && parent.description
         ? descriptionMarkdown(absoluteLinks(parent.description, (path) => localeUrl(locale, path)), 4)
         : oneLine(parent.summary);
-    const children = shown.filter((service) => service.parent?.slug === parent.slug);
     /* The index gives a sub-service its first sentence: whole summaries put
        the file over the 30 000-character budget (F1-5); the full file has them. */
     const items = list(
@@ -167,28 +182,61 @@ export async function llmsResponse(variant: LlmsVariant): Promise<Response> {
   const site = resolveSite(dict);
   const url = (path: string = "") => localeUrl(lang, path);
 
+  /* The fact sheet: the few lines an answer engine quotes about a company. Each
+     value is read where the site itself reads it — the Organization markup, the
+     footer, the lists below — and a line whose source is empty is left out. */
   const { company, personal } = splitProfiles(site.social);
-  const country = countryName(site.addressCountry);
-  const { phone } = contactNumbers(dict.contact);
+  const { phone, whatsapp } = contactNumbers(dict.contact);
+  /* One number for both unless the admin holds a separate WhatsApp line. */
+  const chat = projectChat(dict.contact)?.display ?? "";
+  /* The contact address is the same street with the city in Azerbaijani; the
+     markup's parts stand in when it says something else. */
+  const place = dict.contact.address.includes(site.streetAddress)
+    ? [dict.contact.address]
+    : [site.streetAddress, site.addressLocality];
+  const address = [...place, countryName(site.addressCountry, lang)].filter(Boolean).join(", ");
+  const founder = founderName(dict);
+  const aliases = founderAliases([dict, en, ru], founder);
+  const groups = listedServices(services, content);
+  const subServices = groups.reduce((total, { children }) => total + children.length, 0);
 
   const facts = [
-    `- Website: ${siteConfig.url}/`,
-    `- Based in: ${[site.addressLocality, country].filter(Boolean).join(", ")}`,
-    ...(site.founder
-      ? [`- Founder: ${site.founder}${personal[0] ? ` (${personal[0]})` : ""}`]
-      : []),
-    ...(company.length > 0 ? [`- Profiles: ${company.join(" · ")}`] : []),
-    `- Languages: ${i18n.locales
+    `- Sayt: ${siteConfig.url}/`,
+    ...(site.foundingDate ? [`- Təsis ili: ${site.foundingDate}`] : []),
+    ...(address ? [`- Ünvan: ${address}`] : []),
+    ...(phone ? [`- Telefon${chat === phone ? " / WhatsApp" : ""}: ${phone}`] : []),
+    ...(whatsapp && chat !== phone ? [`- WhatsApp: ${chat}`] : []),
+    ...(dict.contact.email ? [`- E-poçt: ${dict.contact.email}`] : []),
+    `- İş dilləri: ${i18n.locales
       .map((locale) => `[${localeNames[locale]}](${localeUrl(locale)})`)
       .join(" · ")}`,
+    ...(groups.length > 0
+      ? [`- Xidmətlər: ${groups.length} əsas xidmət${subServices > 0 ? `, ${subServices} alt xidmət` : ""}`]
+      : []),
+    ...(projects.length > 0
+      ? [
+          `- Qurduğumuz layihələr: ${projects.length} — ${projects
+            .map((project) => `[${label(shortTitle(project.title))}](${url(`/portfolio/${project.slug}`)})`)
+            .join(", ")}`,
+        ]
+      : []),
+    ...(founder
+      ? [
+          `- Təsisçi: ${founder}${aliases.length > 0 ? ` (${aliases.join(", ")})` : ""}${
+            personal[0] ? ` — ${personal[0]}` : ""
+          }`,
+        ]
+      : []),
+    ...(company.length > 0 ? [`- Profillər: ${company.join(" · ")}`] : []),
   ];
 
   const sections = [
     `# ${dict.meta.siteName}`,
     ``,
-    `> ${entityDefinition(en)}`,
+    `> ${entityDefinition(dict)}`,
     ``,
-    entityDefinition(dict),
+    /* A plain line, not a heading: llmstxt.org reserves H2 for the link lists. */
+    `Faktlar:`,
     ``,
     ...facts,
     ``,

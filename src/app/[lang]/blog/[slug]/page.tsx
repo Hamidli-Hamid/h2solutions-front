@@ -20,7 +20,12 @@ import { availableLocales, localePath, i18n, isLocale } from "@/i18n-config";
 import { buildMetadata, twitterHandleFor } from "@/lib/seo";
 import { getPageSeo } from "@/lib/content";
 import { localeUrl, resolveSite } from "@/lib/site-config";
-import { blogPostingJsonLd, breadcrumbJsonLd, mergeAdminNodes } from "@/lib/jsonld";
+import {
+  blogPostingJsonLd,
+  breadcrumbJsonLd,
+  isBrandAccount,
+  mergeAdminNodes,
+} from "@/lib/jsonld";
 import { DiscussLink } from "@/components/ui/DiscussLink";
 
 export async function generateStaticParams() {
@@ -79,6 +84,7 @@ export default async function BlogPostPage({
   const related = allPosts.filter((item) => item.slug !== slug).slice(0, 5);
   const published = formatDate(post.published_at, lang);
   const url = localeUrl(lang, `/blog/${slug}`);
+  const site = resolveSite(dict);
 
   const breadcrumb = breadcrumbJsonLd([
     { name: dict.nav.home, url: localeUrl(lang) },
@@ -102,7 +108,7 @@ export default async function BlogPostPage({
     post.author?.name && {
       icon: UserCircleIcon,
       label: dict.blog.authorLabel,
-      value: post.author.name,
+      value: isBrandAccount(post.author.name, site.brand) ? site.brand : post.author.name,
       dateTime: undefined,
     },
   ].filter(Boolean) as Array<{
@@ -277,7 +283,7 @@ export default async function BlogPostPage({
       <JsonLd
         id="ld-blog-post"
         data={mergeAdminNodes(
-          [blogPostingJsonLd(post, lang, resolveSite(dict).founder), breadcrumb],
+          [blogPostingJsonLd(post, lang, site), breadcrumb],
           post.seo?.structured_data,
           lang,
         )}

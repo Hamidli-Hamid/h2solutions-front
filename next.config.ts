@@ -17,6 +17,12 @@ const canonicalOrigin = (() => {
 })();
 
 /**
+ * A moved URL answers 301 (owner rule for every project, 2026-12-22), not the
+ * 308 that `permanent: true` means in Next.
+ */
+const moved = { statusCode: 301 } as const;
+
+/**
  * Fold `www` into the apex, permanently.
  *
  * This belongs in the config rather than in `src/proxy.ts`: Next re-normalises
@@ -39,7 +45,7 @@ function canonicalHostRedirects() {
       source: "/:path*",
       has: [{ type: "host" as const, value: `www.${hostname}` }],
       destination: `${origin}/:path*`,
-      permanent: true,
+      ...moved,
     },
   ];
 }
@@ -60,8 +66,8 @@ function defaultLocaleRedirects() {
   const { defaultLocale } = i18n;
 
   return [
-    { source: `/${defaultLocale}`, destination: "/", permanent: true },
-    { source: `/${defaultLocale}/:path*`, destination: "/:path*", permanent: true },
+    { source: `/${defaultLocale}`, destination: "/", ...moved },
+    { source: `/${defaultLocale}/:path*`, destination: "/:path*", ...moved },
   ];
 }
 
@@ -75,8 +81,8 @@ function retiredLocaleRedirects() {
   const moves = { de: "en", kk: "ru", uz: "ru" } as const;
 
   return Object.entries(moves).flatMap(([from, to]) => [
-    { source: `/${from}`, destination: `/${to}`, permanent: true },
-    { source: `/${from}/:path*`, destination: `/${to}/:path*`, permanent: true },
+    { source: `/${from}`, destination: `/${to}`, ...moved },
+    { source: `/${from}/:path*`, destination: `/${to}/:path*`, ...moved },
   ]);
 }
 
@@ -103,7 +109,7 @@ function movedServiceRedirects() {
       return {
         source: `${prefix}/services/${from}`,
         destination: `${prefix}/services/${notYetIn[locale]?.[from] ?? to}`,
-        permanent: true,
+        ...moved,
       };
     }),
   );
@@ -119,7 +125,7 @@ function closedPageRedirects() {
   return Object.entries(moves).flatMap(([from, to]) =>
     i18n.locales.map((locale) => {
       const prefix = locale === i18n.defaultLocale ? "" : `/${locale}`;
-      return { source: `${prefix}${from}`, destination: `${prefix}${to}`, permanent: true };
+      return { source: `${prefix}${from}`, destination: `${prefix}${to}`, ...moved };
     }),
   );
 }
